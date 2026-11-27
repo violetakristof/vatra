@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795237273"></script>
-<script src="./engine.js?v=1795237273"></script>
-<script>window.VATRA_BUILD="1795237273";</script>
+<script src="./rules.js?v=1795240000"></script>
+<script src="./engine.js?v=1795240000"></script>
+<script>window.VATRA_BUILD="1795240000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2161,6 +2161,9 @@
     if (!isBoard() && !isMgr() && S.me === owner) return null;
     return h("button", { class: big ? "btn ghost" : "btn quiet sm", title: "Covered: did someone else's job", onclick: go }, big ? (isBoard() || isMgr() ? "🛟 Someone covered this" : "🛟 I covered this") : "🛟");
   }
+  // done in advance: any job later this week can be ticked early, e.g. Saturday's deep clean on Friday (Mama, 27 Nov 18:26). Not the dinner chain, Chef, zones or the daily jobs: those belong to their own day.
+  const EARLY_NO = ["arrival", "roomReset", "menu", "garbage", "supplements", "dishPrep"]; // daily jobs stay on their own day
+  const earlyOk = (a) => !a.auto && !a.unassigned && a.kind !== "evening" && a.kind !== "zone" && a.kind !== "arrival" && !EARLY_NO.includes(a.chore) && !!S.week && (!a.week || a.week === S.week.week);
   function acts(a, st, full) {
     if (pastLocked(a)) return st === "done" || st === "cancelled" ? [] : [h("span", { class: "note" }, "🔒 closed at 6 am")];
     const hasPomo = (x) => hasPomoBase(x) && (full || !!S.pomo[pomoOf(x).id]) && !(x.kind === "zone" && !x.carried && zoneToday(x)); // 🍅 only in the long-press sheet (full) or while running (Mama, 10 Nov 15:45)
@@ -2173,7 +2176,7 @@
       out.push(h("button", { class: "btn", onclick: () => finish(a) }, "Done"));
       if (a.optional) out.push(h("button", { class: "btn quiet", onclick: () => pass(a) }, "Pass"));
     }
-    if (st === "future" && !a.date && a.window === "wknd" && !a.auto) { if (hasPomo(a)) out.push(pomoEl(pomoOf(a))); out.push(h("button", { class: "btn ghost sm", onclick: () => finish(a) }, "Done")); }
+    if (st === "future" && earlyOk(a)) { if (hasPomo(a)) out.push(pomoEl(pomoOf(a))); out.push(h("button", { class: "btn ghost sm", onclick: () => finish(a) }, "Done")); }
     if (st === "done") { out.push(h("button", { class: "btn quiet sm", onclick: () => undo(a) }, "Undo")); }
     if (st === "passed") out.push(h("button", { class: "btn quiet sm", onclick: () => store.deleteDone(a.id + ":pass") }, "Unpass"));
     { const cx = cancelBtn(a, st); if (cx) out.push(cx); }
