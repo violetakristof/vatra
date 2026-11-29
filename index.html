@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795240000"></script>
-<script src="./engine.js?v=1795240000"></script>
-<script>window.VATRA_BUILD="1795240000";</script>
+<script src="./rules.js?v=1795330000"></script>
+<script src="./engine.js?v=1795330000"></script>
+<script>window.VATRA_BUILD="1795330000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -705,14 +705,29 @@
     _vc[wkDoc.week] = { key: key2, v: w }; return w;
   }
   async function cancelLoad(a) {
-    const id = S.week.week + "#load" + a.load + ":cancel";
-    await store.writeDone(id, { id, cancel: true, load: a.load, week: S.week.week, person: S.me, date: S.today, minutes: 0, counts: false });
+    const wk = a.week || S.week.week, id = wk + "#load" + a.load + ":cancel";
+    await store.writeDone(id, { id, cancel: true, load: a.load, week: wk, person: S.me, date: S.today, minutes: 0, counts: false });
     await store.log({ type: "cancel", chore: "load " + (a.load + 1), by: S.me });
   }
   async function moveLoad(a, date) {
-    const id = S.week.week + "#load" + a.load + ":move";
-    await store.writeDone(id, { id, move: true, load: a.load, date, week: S.week.week, person: S.me, minutes: 0, counts: false });
+    const wk = a.week || S.week.week, id = wk + "#load" + a.load + ":move";
+    await store.writeDone(id, { id, move: true, load: a.load, date, week: wk, person: S.me, minutes: 0, counts: false });
     await store.log({ type: "move", chore: "load " + (a.load + 1), to: date, by: S.me });
+  }
+
+  // ⏭ Skip a laundry day (Mama, 28 Nov 23:28: "add a button that only mama can operate"): wash, fold and deliver cancelled together; no minutes, no miss
+  const loadTiles = (a) => { const W = viewByWeek(a.week) || V(); return W ? W.assignments.filter(x => x.kind === "laundry" && x.load === a.load && x.week === a.week) : []; };
+  const loadSkipped = (a) => { const sk = S.done[a.id + ":skip"]; return !!(sk && sk.loadSkip); };
+  async function skipLoad(a) {
+    if (!isMgr()) return;
+    for (const x of loadTiles(a)) { const id = x.id + ":skip"; if (S.done[x.id] || S.done[id]) continue; await store.writeDone(id, { id, skip: true, loadSkip: true, chore: x.chore, label: x.label, person: effPerson(x), minutes: 0, date: x.date || S.today, week: x.week, by: S.me }); }
+    await store.log({ type: "laundrySkip", chore: "load " + (a.load + 1), date: a.date, by: S.me });
+  }
+  async function unskipLoad(a) { for (const x of loadTiles(a)) { const sk = S.done[x.id + ":skip"]; if (sk && sk.loadSkip) await store.deleteDone(x.id + ":skip"); } }
+  function loadSkipBtn(a, st) {
+    if (!isMgr() || a.kind !== "laundry" || a.chore !== "wash" || !["pending", "overdue", "future", "locked"].includes(st)) return null;
+    if (loadTiles(a).some(x => S.done[x.id])) return null; // part of the load is already done
+    return h("button", { class: "btn quiet sm", title: "No laundry this day: wash, fold and deliver", onclick: () => skipLoad(a) }, "⏭ Skip " + (a.date === S.today ? "today" : E.dow(a.date)));
   }
 
   // ---------- actions ----------
@@ -2168,6 +2183,7 @@
     if (pastLocked(a)) return st === "done" || st === "cancelled" ? [] : [h("span", { class: "note" }, "🔒 closed at 6 am")];
     const hasPomo = (x) => hasPomoBase(x) && (full || !!S.pomo[pomoOf(x).id]) && !(x.kind === "zone" && !x.carried && zoneToday(x)); // 🍅 only in the long-press sheet (full) or while running (Mama, 10 Nov 15:45)
     const out = [];
+    if (st === "cancelled" && loadSkipped(a)) return isMgr() ? [h("button", { class: "btn quiet sm", onclick: () => unskipLoad(a) }, "Laundry back on")] : [];
     if (st === "cancelled") { const sk = S.done[skipId(a)]; if (isMgr() || (sk && sk.defer && sk.person === S.me)) out.push(h("button", { class: "btn quiet sm", onclick: () => unskipTile(a) }, sk && sk.defer ? "Undo skip" : "Restore")); return out; }
     { const lb = linenSkipBtn(a, st); if (lb) out.push(lb); }
     const mineOrBoard = true; // the board is shared; anyone taps for anyone
@@ -2179,6 +2195,7 @@
     if (st === "future" && earlyOk(a)) { if (hasPomo(a)) out.push(pomoEl(pomoOf(a))); out.push(h("button", { class: "btn ghost sm", onclick: () => finish(a) }, "Done")); }
     if (st === "done") { out.push(h("button", { class: "btn quiet sm", onclick: () => undo(a) }, "Undo")); }
     if (st === "passed") out.push(h("button", { class: "btn quiet sm", onclick: () => store.deleteDone(a.id + ":pass") }, "Unpass"));
+    { const ls = loadSkipBtn(a, st); if (ls) out.push(ls); }
     { const cx = cancelBtn(a, st); if (cx) out.push(cx); }
     return out;
   }
@@ -2186,6 +2203,7 @@
   const helpedBy = (a) => { const xs = S.asks.filter(x => x.help && x.tile === a.id && !x.deleted && x.status !== "withdrawn").map(x => (R.people[x.to] || { label: x.to }).label); return xs.length ? " · 🤲 " + [...new Set(xs)].join(", ") + " helped" : ""; };
   function sub(a, st) {
     const parts = [];
+    if (st === "cancelled" && loadSkipped(a)) return "Laundry skipped · nothing to do";
     if (st === "cancelled") return (S.done[skipId(a)] || {}).defer ? "Skipped this round · next round in 2 weeks" : "Cancelled by Mama · nothing to do";
     if (a.note) parts.push(a.note);
     if (st === "locked") parts.push("waits for " + (A(a.dependsOn) || {}).label);
@@ -2525,7 +2543,7 @@
     const items = [];
     for (const sw of swapsAll()) items.push([sw.date, "Swap " + sw.status + " · " + R.people[sw.from].label + " ↔ " + R.people[sw.to].label + " · " + sw.give.map(i => (A(i) || {}).label).join(" + ") + " for " + sw.take.map(i => (A(i) || {}).label).join(" + ")]);
     for (const o of Object.values(S.done).filter(d => d && d.override && d.week === W.week && d.type !== "swap")) items.push([o.date, (o.type === "claim" ? "Claimed" : "Reassigned") + " · " + (A(o.id.replace(":override", "")) || {}).label + " · " + (R.people[o.from] || {}).label + " → " + R.people[o.person].label]);
-    for (const o of Object.values(S.done).filter(d => d && d.skip && !d.deleted && d.week === W.week)) items.push([o.date, "Cancelled · " + (o.label || o.chore) + " · " + ((R.people[o.person] || {}).label || "")]);
+    for (const o of Object.values(S.done).filter(d => d && d.skip && !d.deleted && d.week === W.week)) items.push([o.date, (o.loadSkip ? "Laundry skipped · " : "Cancelled · ") + (o.label || o.chore) + " · " + ((R.people[o.person] || {}).label || "")]);
     for (const o of Object.values(S.done).filter(d => d && d.pass && d.week === W.week)) items.push([o.date, "Passed · " + (o.chore === "grandparents" ? "Grandparents" : "Sous-chef") + " · " + R.people[o.person].label]);
     for (const m of messList(W.week)) items.push([m.date, "Bathroom mess · " + R.people[m.person].label]);
     for (const o of Object.values(S.done).filter(d => d && (d.move || d.cancel) && d.week === W.week)) items.push([o.date, o.cancel ? "Laundry load " + (o.load + 1) + " cancelled" : "Laundry load " + (o.load + 1) + " moved to " + E.dow(o.date)]);
@@ -2656,15 +2674,19 @@
     else if (!a.auto && !a.unassigned) kids.push(h("div", { class: "pick" }, acts(a, st, true)));
     if (st === "done") { const d = S.done[a.id] || {}; kids.push(h("p", { class: "note" }, "Counts ~" + (d.minutes || a.minutes) + " min (standard)" + (d.focus ? " · 🍅 " + d.focus + " min" : "") + (d.real ? " · took ~" + d.real + " min" : "")));
       if (!d.pace && a.minutes >= 10 && !a.auto && (effPerson(a) === S.me || S.me === "Mama" || isBoard())) kids.push(h("div", { class: "pick" }, h("button", { onclick: () => paceSheet(a, "faster") }, "Faster"), h("button", { onclick: async () => { await store.writeDone(a.id, Object.assign({}, d, { pace: "ok", real: a.minutes })); closeSheet(); } }, "About right"), h("button", { onclick: () => paceSheet(a, "slower") }, "Slower"))); }
-    if (a.load != null && a.chore !== "putaway" && st !== "done") {
+    if (a.load != null && a.chore !== "putaway" && st !== "done" && st !== "cancelled" && !loadTiles(a).some(x => S.done[x.id])) {
+      // days left this week, the load's own week (bug 28 Nov: it used the current week and listed only today on a Saturday)
+      const days = wkDates(a.week || S.week.week).filter(d => d >= S.today && d !== a.date);
       kids.push(h("div", { class: "label", style: "margin-top:8px" }, "Move this load to"));
-      kids.push(h("div", { class: "pick" }, wkDates(S.week.week).map((date) => { const dn = E.dow(date); if (date < S.today) return null; return h("button", { class: date === a.date ? "on" : "", onclick: async () => { await moveLoad(a, date); closeSheet(); } }, dn + (date === S.today ? " (today)" : "")); })));
-      kids.push(h("p", { class: "note" }, "Wash, fold and deliver move together; put away follows the next day."));
-      kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await cancelLoad(a); closeSheet(); } }, "Not needed this week"));
+      if (days.length) { kids.push(h("div", { class: "pick" }, days.map((date) => h("button", { onclick: async () => { await moveLoad(a, date); closeSheet(); } }, E.dow(date) + (date === S.today ? " (today)" : ""))))); kids.push(h("p", { class: "note" }, "Wash, fold and deliver move together.")); }
+      else kids.push(h("p", { class: "note" }, "No day left this week to move it to."));
+      if (isMgr()) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await skipLoad(a); closeSheet(); } }, "⏭ Skip this load"));
     }
+    if (a.load != null && loadSkipped(a) && isMgr()) kids.push(h("button", { class: "btn quiet", onclick: async () => { await unskipLoad(a); closeSheet(); } }, "Laundry back on"));
     if (a.moved) kids.push(h("p", { class: "note" }, "This load was moved."));
     if (isMgr()) {
-      if (skipped(a)) kids.push(h("button", { class: "btn quiet", onclick: async () => { await unskipTile(a); closeSheet(); } }, "Restore"));
+      if (skipped(a) && loadSkipped(a)) {}
+      else if (skipped(a)) kids.push(h("button", { class: "btn quiet", onclick: async () => { await unskipTile(a); closeSheet(); } }, "Restore"));
       else if (st !== "done" && !(a.kind === "zone" && S.done[dayId(a)])) kids.push(h("button", { class: "btn quiet", style: "border-color:var(--red);color:var(--red)", onclick: async () => { await skipTile(a); closeSheet(); } }, "✕ Cancel for today"));
     }
     sheet(...kids);
