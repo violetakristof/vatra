@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795423000"></script>
-<script src="./engine.js?v=1795423000"></script>
-<script>window.VATRA_BUILD="1795423000";</script>
+<script src="./rules.js?v=1795424000"></script>
+<script src="./engine.js?v=1795424000"></script>
+<script>window.VATRA_BUILD="1795424000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1969,11 +1969,27 @@
   }
 
   // ---------- derived ----------
-  function state(a) { if (a.carried) return S.done[a.id] ? "done" : S.done[a.id + ":skip"] ? "cancelled" : "overdue"; const st = E.tileState(a, S.today, S.done); return a.quiet && st === "overdue" ? "missed" : st; }
+  // Reds don't carry from week to week (Mama, 30 Nov 00:32-00:33):
+  //  - the review closes the week ("Close last week"), or it closes on its own Monday at 6 am; what is still open then is Not done (a miss, 0 min), no longer red
+  //  - daily jobs (a chore that comes up 4+ days a week) are Not done the next morning and never show as red
+  //  - "→ This week" in Go over reds turns a red into a fresh job due Saturday (done/{id}:moved marks the old one)
+  const weekClosed = (wk) => !!wk && (!!(((S.settings || {}).closedWeeks || {})[wk]) || S.today >= E.addDays(wk, 7));
+  const tileWeek = (a) => a.ask ? weekOfDate(a.date || a.due) : a.week;
+  const noRed = (a) => !!S.done[a.id + ":moved"] || weekClosed(tileWeek(a));
+  const _dailyC = {};
+  function isDaily(a) { if (!a.date || a.ask || !a.week) return false; const W = viewByWeek(a.week); if (!W) return false; let c = _dailyC[a.week];
+    if (!c || c.n !== W.assignments.length) { const m = {}; for (const x of W.assignments) if (x.date) (m[x.chore] = m[x.chore] || {})[x.date] = 1; c = _dailyC[a.week] = { n: W.assignments.length, set: new Set(Object.keys(m).filter(k => Object.keys(m[k]).length >= 4)) }; }
+    return c.set.has(a.chore); }
+  function state(a) { if (a.carried) return S.done[a.id] ? "done" : S.done[a.id + ":skip"] ? "cancelled" : "overdue"; const st = E.tileState(a, S.today, S.done); return st === "overdue" && (a.quiet || noRed(a) || isDaily(a)) ? "missed" : st; }
+  // what a week ended with: open jobs whose day has passed (the review's "Not done" list)
+  function notDoneOf(W) { return W.assignments.filter(okBath).filter(a => { const d = a.date || a.due; return d && d < S.today && !a.optional && !a.unassigned && a.kind !== "zone" && a.kind !== "arrival" && a.kind !== "streak" && a.chore !== "menu" && !(a.auto && a.chore !== "cook") && E.tileState(a, S.today, S.done) === "overdue"; }); }
+  async function moveToThisWeek(a) { const sat = wkDates(monday())[6], id = "ask_" + Date.now(), who = effPerson(a);
+    await store.writeAsk({ id, from: "Mama", to: who, text: a.label.replace(" · by 5 pm", ""), date: sat, minutes: a.minutes || 15, status: "accepted", at: new Date().toISOString(), askedOn: S.today, movedFrom: a.id });
+    await store.writeDone(a.id + ":moved", { id: a.id + ":moved", moved: true, week: a.week, date: S.today, owner: who, chore: a.chore, label: a.label, askId: id, minutes: 0 }); }
   // open tiles from last week stay red until done
   function carried() {
     const P = PV(); if (!P) return [];
-    return P.assignments.filter(a => !S.done[a.id] && !S.done[a.id + ":skip"] && !S.done[a.id + ":cover"] && !a.optional && !a.quiet && !a.own && a.counts !== false && !a.unassigned && a.kind !== "arrival" && a.kind !== "streak" && a.kind !== "zone")
+    return P.assignments.filter(a => !S.done[a.id] && !S.done[a.id + ":skip"] && !S.done[a.id + ":cover"] && !a.optional && !a.quiet && !a.own && a.counts !== false && !a.unassigned && a.kind !== "arrival" && a.kind !== "streak" && a.kind !== "zone" && !noRed(a) && !isDaily(a))
       .map(a => Object.assign({}, a, { carried: true }));
   }
   const isMineTile = (a) => effPerson(a) === S.me || (a.shared || []).includes(S.me);
@@ -2468,7 +2484,14 @@
     const W = rvLast ? PW : CW, wkWord = rvLast ? "last week" : "this week";
     if (PW) { const d2 = (d) => E.dow(d) + " " + Number(d.slice(8)), span = (w) => { const ds = wkDates(w.week); return d2(ds[0]) + " to " + d2(ds[ds.length - 1]); };
       main.appendChild(h("div", { style: "display:flex;gap:8px;margin-bottom:10px" }, [["last", "Last week · " + span(PW)], ["this", "This week · " + span(CW)]].map(([k, t]) => h("button", { class: "btn sm" + ((k === "last") === rvLast ? "" : " quiet"), style: "flex:1", onclick: () => { S._rvWk = k; render(); } }, t)))); }
-    { const rb = redsBtn("btn quiet", "width:100%;margin-bottom:10px"); if (rb) main.appendChild(rb); } // Mama: go over the reds before reading the review
+    // Mama: go over the reds, then close last week (Mama, 30 Nov 00:32)
+    { const P0 = PV(), canClose = isMgr() || isBoard(), cw = (S.settings && S.settings.closedWeeks) || {}, rb = redsBtn("btn quiet", "flex:1");
+      if (P0 && canClose && S.today < E.addDays(P0.week, 7)) { const shut = !!cw[P0.week], left = notDoneOf(P0).filter(a => !S.done[a.id + ":moved"]).length;
+        main.appendChild(h("div", { style: "display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap" }, shut ? null : rb,
+          shut ? h("button", { class: "btn quiet", style: "flex:1", onclick: () => store.writeSettings({ closedWeeks: Object.assign({}, cw, { [P0.week]: null }) }) }, "✓ Last week closed · reopen")
+               : h("button", { class: "btn", style: "flex:1", onclick: () => store.writeSettings({ closedWeeks: Object.assign({}, cw, { [P0.week]: new Date().toISOString() }) }) }, "Close last week" + (left ? " · " + left + " not done" : ""))));
+        main.appendChild(h("p", { class: "note", style: "margin:0 0 10px" }, shut ? "Nothing from last week is red any more. What was left is in last week's log as Not done." : "Closing turns what is still open into Not done: no longer red anywhere. It closes on its own Monday at 6 am."));
+      } else if (rb) { rb.style.cssText = "width:100%;margin-bottom:10px"; main.appendChild(rb); } }
     // the scoring week ends on Saturday, so Sunday's review has the full week (Mama, 7 Nov 22:02)
     const rvEnd = E.dow(S.today) === "Sat" ? S.today : E.addDays(S.today, -((["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(E.dow(S.today))) + 1));
     const led = E.ledger(R, Object.values(S.done), rvEnd);
@@ -2569,8 +2592,11 @@
     for (const o of Object.values(S.done).filter(d => d && d.back && !d.deleted && d.week === W.week)) items.push([o.date, "Was done, ticked later by Mama · " + (o.label || o.chore) + " · " + (o.covered && o.owner ? "🛟 " + ((R.people[o.person] || {}).label || "") + " for " + ((R.people[o.owner] || {}).label || "") : ((R.people[o.person] || {}).label || ""))]);
     const red = overdueList();
     items.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+    const nd = notDoneOf(W), ndRows = R.order.filter(p => nd.some(a => effPerson(a) === p)).map(p => { const by = {}; for (const a of nd.filter(a => effPerson(a) === p)) { const k = a.label.replace(" · by 5 pm", "").replace(/ · load \d/, "").replace(/ · (Sun|Mon|Tue|Wed|Thu|Fri|Sat)$/, ""); (by[k] = by[k] || []).push(E.dow(a.date || a.due) + (S.done[a.id + ":moved"] ? " (→ this week)" : "")); }
+      return h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, R.people[p].label + " · " + nd.filter(a => effPerson(a) === p).length + " not done"), h("div", { class: "s" }, Object.keys(by).map(k => k + " " + by[k].join(" ")).join(" · ")))); });
     main.appendChild(sec(rvLast ? "Last week's log" : "This week's log", h("div", { class: "list" },
       items.length ? items.map(([d, t]) => h("div", { class: "li" }, h("div", { class: "s", style: "color:var(--ink);font-size:14px" }, t), h("div", { class: "s" }, E.dow(d)))) : h("p", { class: "note" }, "Nothing unusual " + wkWord + "."),
+      ndRows.length ? h("div", { class: "label", style: "margin-top:10px" }, "Not done") : null, ndRows,
       red.length ? h("div", { class: "li overdue" }, h("div", { class: "s", style: "color:var(--red);font-size:14px" }, "Still red: " + red.map(o => R.people[o.person].label + " · " + o.what).join(", "))) : null)));
     // next week
     const nx = E.addDays(CW.week, 7);
@@ -2742,7 +2768,7 @@
     for (const a of pool) {
       const d = redDay(a); if (!d || d >= S.today || d < from || (R.startDate && d < R.startDate) || seen[a.id]) continue; seen[a.id] = 1;
       if (a.optional || a.unassigned || a.kind === "zone" || a.kind === "arrival" || a.kind === "streak" || a.chore === "menu" || (a.auto && a.chore !== "cook")) continue;
-      if (st_(a) === "overdue") out.push(a);
+      if (st_(a) === "overdue" && !noRed(a)) out.push(a);
     }
     return out;
   }
@@ -2773,11 +2799,12 @@
       const li = h("div", { class: "li" + (ok ? " done" : " overdue") }, h("div", {}, h("div", { class: "n" }, a.label.replace(" · by 5 pm", "")), h("div", { class: "s" }, cv ? "🛟 done by " + lbl(dn.person) + " on " + dtxt(redDay(a)) + " · minutes to " + lbl(dn.person) : ok ? "counted as done on " + dtxt(redDay(a)) + ", on time" : dtxt(redDay(a)) + (a.ask ? " · ask" : "") + " · not ticked")),
         ok ? h("button", { class: "btn quiet sm", onclick: async () => { delete marked[a.id]; await undo(a); redsSheet(); } }, "Undo")
            : h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" }, h("button", { class: "btn sm", onclick: async () => { marked[a.id] = a; S._redsPick = null; await wasDone(a); redsSheet(); } }, "✓ Was done"),
-               h("button", { class: "btn quiet sm", title: "Done by someone else", onclick: () => { S._redsPick = pick ? null : a.id; redsSheet(); } }, "🛟 By…")));
+               h("button", { class: "btn quiet sm", title: "Done by someone else", onclick: () => { S._redsPick = pick ? null : a.id; redsSheet(); } }, "🛟 By…"),
+               !a.ask && !isDaily(a) ? h("button", { class: "btn quiet sm", title: "Still needs doing: a fresh job this week, due Saturday", onclick: async () => { S._redsPick = null; await moveToThisWeek(a); redsSheet(); } }, "→ This week") : null));
       if (!pick) return li;
       return h("div", {}, li, h("div", { class: "pick", style: "margin:6px 0 4px" }, h("span", { class: "note", style: "align-self:center" }, "Done by:"), coverers(a).map(p => h("button", { onclick: async () => { marked[a.id] = a; S._redsPick = null; await wasDone(a, p); redsSheet(); } }, lbl(p))))); };
-    const kids = [h("h3", {}, "🔴 Go over reds"), h("p", { class: "note" }, "Jobs from the last 2 weeks whose day ended without a Done. Tap ✓ Was done if the owner really did it: it then counts on its own day, on time (minutes, 🔥 night, review). Tap 🛟 By… if someone else did it: the minutes go to them, and for the owner it stays a miss, like Covered. Leave the rest red.")];
-    if (!all.length) kids.push(h("p", { class: "note" }, "Nothing red in the last 2 weeks."));
+    const kids = [h("h3", {}, "🔴 Go over reds"), h("p", { class: "note" }, "Jobs whose day ended without a Done. Tap ✓ Was done if the owner really did it: it then counts on its own day, on time (minutes, 🔥 night, review). Tap 🛟 By… if someone else did it: the minutes go to them, and for the owner it stays a miss, like Covered. Tap → This week if it still needs doing: it becomes a fresh job due Saturday. Whatever is left becomes Not done when you close the week.")];
+    if (!all.length) kids.push(h("p", { class: "note" }, "Nothing red."));
     for (const p of R.order) { const xs = all.filter(a => effPerson(a) === p).sort((x, y) => (redDay(x) < redDay(y) ? 1 : redDay(x) > redDay(y) ? -1 : 0)); if (!xs.length) continue;
       const left = xs.filter(a => !(marked[a.id] && S.done[a.id])).length;
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, R.people[p].label + " · " + (left ? left + " red" : "all cleared")), h("div", { class: "list" }, xs.map(row))); }
@@ -2787,7 +2814,7 @@
   function redColumn(od) {
     return h("div", { class: "redcol" }, h("div", { class: "label" }, "Overdue"), redsBtn("btn quiet sm", "align-self:flex-start"), od.map(o => h("div", { class: "redtile" }, h("div", { class: "n" }, R.people[o.person].label), h("div", { class: "w" }, o.what), h("div", { class: "s" }, o.laundry ? "over 24 h" : "since " + fmtDay(o.since).replace(/,.*/, "")),
       o.a && isMgr() ? h("div", { class: "acts" }, h("button", { class: "btn sm", onclick: () => finish(o.a) }, "Done"), coverBtn(o.a, false), cancelBtn(o.a, "overdue")) : null)),
-      h("div", { class: "foot" }, "Stays here until tapped done. Never reassigned on its own."));
+      h("div", { class: "foot" }, "Stays here until done, or until the weekly review closes the week."));
   }
 
   (window.vatraReady || Promise.resolve()).then(boot);
