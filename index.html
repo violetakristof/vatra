@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795422000"></script>
-<script src="./engine.js?v=1795422000"></script>
-<script>window.VATRA_BUILD="1795422000";</script>
+<script src="./rules.js?v=1795423000"></script>
+<script src="./engine.js?v=1795423000"></script>
+<script>window.VATRA_BUILD="1795423000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2507,7 +2507,7 @@
       const txt = (xs) => xs.map(x => x.text + (x.amount != null ? " $" + Number(x.amount).toFixed(2) : " · no price") + dm(x.boughtDate)).join(" · ");
       const setPaid = (xs, v) => async () => { for (const x of xs) await store.writeShop(Object.assign({}, x, { paidBack: v, paidBackOn: v ? S.today : null })); render(); };
       // one line per item: Mama taps it to cross it out once paid, taps again to undo (Mama, 30 Nov 00:11)
-      const rows = [], mgr = S.me === "Mama";
+      const rows = [], mgr = S.me === "Mama" || isBoard(); // the review is often done on the kitchen Board (Mama, 30 Nov 00:20)
       const item = (x) => { const row = h("div", { class: "li shoprow" + (x.paidBack ? " done" : ""), style: mgr ? "" : "cursor:default", role: "checkbox", "aria-checked": x.paidBack ? "true" : "false" }, h("div", { class: "chk" + (x.paidBack ? " on" : "") }, x.paidBack ? "✓" : ""),
           h("div", { class: "stxt", style: "flex:1 1 auto;min-width:0;text-align:left" }, x.text + (x.amount != null ? " · $" + Number(x.amount).toFixed(2) : " · no price"), h("span", { class: "swho", style: "display:block;margin-left:0" }, dm(x.boughtDate).replace(/[()]/g, "").trim() + (x.paidBack ? " · paid" : ""))));
         if (mgr) row.addEventListener("click", setPaid([x], !x.paidBack)); return row; };
