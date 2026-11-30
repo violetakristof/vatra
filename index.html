@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795421000"></script>
-<script src="./engine.js?v=1795421000"></script>
-<script>window.VATRA_BUILD="1795421000";</script>
+<script src="./rules.js?v=1795422000"></script>
+<script src="./engine.js?v=1795422000"></script>
+<script>window.VATRA_BUILD="1795422000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2478,7 +2478,7 @@
     // sections fold; one open at a time (Mama, 7 Nov 21:15)
     const sec = (label, node) => { const key = String(label).replace(/[\d·:]+.*$/, "").trim() || String(label); const det = h("details", { class: "fold rv" }, h("summary", { style: "cursor:pointer;font-weight:700;padding:12px 4px;border-top:1px solid var(--line)" }, label), h("div", { style: "padding-bottom:8px" }, node));
       if (S._rvOpen === key) det.setAttribute("open", "");
-      det.addEventListener("toggle", () => { if (det.open) { S._rvOpen = key; document.querySelectorAll("details.rv[open]").forEach(x => { if (x !== det) x.removeAttribute("open"); }); } else if (S._rvOpen === key) S._rvOpen = null; });
+      det.addEventListener("toggle", () => { if (!det.isConnected) return; /* a replaced section must not close its successor */ if (det.open) { S._rvOpen = key; document.querySelectorAll("details.rv[open]").forEach(x => { if (x !== det) x.removeAttribute("open"); }); } else if (S._rvOpen === key) S._rvOpen = null; });
       return det; };
     const fmt = (m) => Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
     { const end = rvEnd, start0 = E.addDays(end, -6), start = R.startDate && start0 < R.startDate ? R.startDate : start0;
@@ -2506,11 +2506,16 @@
       const sum = (xs) => xs.reduce((t, x) => t + (x.amount || 0), 0), dm = (d) => d ? " (" + E.dow(d) + " " + Number(d.slice(8)) + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(d.slice(5, 7)) - 1] + ")" : "";
       const txt = (xs) => xs.map(x => x.text + (x.amount != null ? " $" + Number(x.amount).toFixed(2) : " · no price") + dm(x.boughtDate)).join(" · ");
       const setPaid = (xs, v) => async () => { for (const x of xs) await store.writeShop(Object.assign({}, x, { paidBack: v, paidBackOn: v ? S.today : null })); render(); };
-      const rows = [];
+      // one line per item: Mama taps it to cross it out once paid, taps again to undo (Mama, 30 Nov 00:11)
+      const rows = [], mgr = S.me === "Mama";
+      const item = (x) => { const row = h("div", { class: "li shoprow" + (x.paidBack ? " done" : ""), style: mgr ? "" : "cursor:default", role: "checkbox", "aria-checked": x.paidBack ? "true" : "false" }, h("div", { class: "chk" + (x.paidBack ? " on" : "") }, x.paidBack ? "✓" : ""),
+          h("div", { class: "stxt", style: "flex:1 1 auto;min-width:0;text-align:left" }, x.text + (x.amount != null ? " · $" + Number(x.amount).toFixed(2) : " · no price"), h("span", { class: "swho", style: "display:block;margin-left:0" }, dm(x.boughtDate).replace(/[()]/g, "").trim() + (x.paidBack ? " · paid" : ""))));
+        if (mgr) row.addEventListener("click", setPaid([x], !x.paidBack)); return row; };
       for (const k of SHOP_KIDS) { const lab = (R.people[k] || { label: k }).label, due = all.filter(x => x.boughtBy === k && !x.paidBack), paid = all.filter(x => x.boughtBy === k && x.paidBack && (days.includes(x.boughtDate) || (x.paidBackOn && x.paidBackOn >= E.addDays(S.today, -6))));
-        if (due.length) { const np = due.filter(x => x.amount == null).length;
-          rows.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, lab + " · $" + sum(due).toFixed(2) + " to pay back" + (np ? " · " + np + " with no price" : "")), h("div", { class: "s" }, txt(due))), S.me === "Mama" ? h("button", { class: "btn sm", onclick: setPaid(due, true) }, "Paid back") : null)); }
-        if (paid.length) rows.push(h("div", { class: "li done" }, h("div", { style: "text-decoration:line-through" }, h("div", { class: "n" }, lab + " · $" + sum(paid).toFixed(2) + " · paid back"), h("div", { class: "s" }, txt(paid))), S.me === "Mama" ? h("button", { class: "btn quiet sm", onclick: setPaid(paid, false) }, "Undo") : null)); }
+        if (!due.length && !paid.length) continue; const np = due.filter(x => x.amount == null).length;
+        rows.push(h("div", { class: "label", style: "margin-top:8px;display:flex;justify-content:space-between;gap:10px" }, h("span", {}, lab), h("span", {}, due.length ? [sum(due) || !np ? "$" + sum(due).toFixed(2) + " to pay back" : null, np ? np + " with no price" : null].filter(Boolean).join(" · ") : "all paid back")));
+        for (const x of due.concat(paid)) rows.push(item(x)); }
+      if (rows.length && mgr) rows.push(h("p", { class: "note" }, "Tap a line to cross it out once you've paid. Tap again to undo."));
       if (rows.length) { const open = all.filter(x => !x.paidBack);
         main.appendChild(sec("💵 Bought with their own money for the home · " + (open.length ? (sum(open) ? "$" + sum(open).toFixed(2) : open.length + " item" + (open.length > 1 ? "s" : "")) + " to pay back" : "all paid back"), h("div", { class: "list" }, rows))); } }
     // "🛒 Bought for the home" (all runs) removed: the review lists only what the kids paid themselves (Mama, 29 Nov 23:52)
