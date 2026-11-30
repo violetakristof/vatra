@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795330000"></script>
-<script src="./engine.js?v=1795330000"></script>
-<script>window.VATRA_BUILD="1795330000";</script>
+<script src="./rules.js?v=1795420000"></script>
+<script src="./engine.js?v=1795420000"></script>
+<script>window.VATRA_BUILD="1795420000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2454,7 +2454,12 @@
     return out;
   }
   function sundayView(main) {
-    const W = V();
+    // On Sunday the review reads the week that just ended (Sun to Sat), like the ranking; a switch shows the other week (Mama, 29 Nov 23:44)
+    const CW = V(), PW = PV();
+    const rvLast = !!PW && (S._rvWk ? S._rvWk === "last" : E.dow(S.today) === "Sun");
+    const W = rvLast ? PW : CW, wkWord = rvLast ? "last week" : "this week";
+    if (PW) { const d2 = (d) => E.dow(d) + " " + Number(d.slice(8)), span = (w) => { const ds = wkDates(w.week); return d2(ds[0]) + " to " + d2(ds[ds.length - 1]); };
+      main.appendChild(h("div", { style: "display:flex;gap:8px;margin-bottom:10px" }, [["last", "Last week · " + span(PW)], ["this", "This week · " + span(CW)]].map(([k, t]) => h("button", { class: "btn sm" + ((k === "last") === rvLast ? "" : " quiet"), style: "flex:1", onclick: () => { S._rvWk = k; render(); } }, t)))); }
     { const rb = redsBtn("btn quiet", "width:100%;margin-bottom:10px"); if (rb) main.appendChild(rb); } // Mama: go over the reds before reading the review
     // the scoring week ends on Saturday, so Sunday's review has the full week (Mama, 7 Nov 22:02)
     const rvEnd = E.dow(S.today) === "Sat" ? S.today : E.addDays(S.today, -((["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(E.dow(S.today))) + 1));
@@ -2488,14 +2493,18 @@
     // requests
     { const wk = S.asks.filter(x => !x.gift && E.mondayOf(x.askedOn || x.date) === W.week).sort((a, b) => (a.at < b.at ? -1 : 1));
       if (wk.length) main.appendChild(sec("Requests (🙋 Ask)", h("div", { class: "list" }, wk.map(x => (x.from === S.me || S.me === "Mama") && !isBoard() ? askRow(x, true) : h("div", { class: "li" + (x.status === "declined" ? " overdue" : x.status === "done" ? " done" : "") }, h("div", {}, h("div", { class: "n" }, x.text), h("div", { class: "s" }, (R.people[x.from] || {}).label + " → " + (R.people[x.to] || {}).label + " · " + ASK_ST[x.status] + " · ~" + x.minutes + " min"))))))); }
-    // 💵 kids' own money this week: totals per kid, items, paid back (Mama, 8 Nov 11:32)
-    { const days = wkDates(W.week), own = S.shop.filter(x => !x.deleted && x.status === "bought" && x.extra && x.boughtBy && days.includes(x.boughtDate) && SHOP_KIDS.includes(x.boughtBy));
-      if (own.length) { const rows = SHOP_KIDS.filter(k => own.some(x => x.boughtBy === k)).map(k => { const xs = own.filter(x => x.boughtBy === k), tot = xs.reduce((t, x) => t + (x.amount || 0), 0), paid = xs.every(x => x.paidBack);
-          return h("div", { class: "li" + (paid ? " done" : "") }, h("div", {}, h("div", { class: "n" }, (R.people[k] || { label: k }).label + " · $" + tot.toFixed(2) + (paid ? " · paid back" : " · to pay back")),
-            h("div", { class: "s" }, xs.map(x => x.text + (x.amount != null ? " $" + Number(x.amount).toFixed(2) : "") + (x.where ? " (" + x.where + ")" : "")).join(" · "))),
-            S.me === "Mama" ? h("button", { class: "btn " + (paid ? "quiet " : "") + "sm", onclick: async () => { for (const x of xs) await store.writeShop(Object.assign({}, x, { paidBack: !paid, paidBackOn: paid ? null : S.today })); render(); } }, paid ? "Undo" : "Paid back") : null); });
-        const grand = own.reduce((t, x) => t + (x.amount || 0), 0);
-        main.appendChild(sec("💵 Bought with their own money · $" + grand.toFixed(2), h("div", { class: "list" }, rows))); } }
+    // 💵 kids' own money: everything not yet paid back, from any week, plus the shown week's paid ones (Mama, 8 Nov 11:32; 29 Nov 23:44)
+    { const days = wkDates(W.week), all = S.shop.filter(x => !x.deleted && x.status === "bought" && x.extra && x.boughtBy && SHOP_KIDS.includes(x.boughtBy)).sort((p, q) => ((p.boughtDate || "") < (q.boughtDate || "") ? -1 : 1));
+      const sum = (xs) => xs.reduce((t, x) => t + (x.amount || 0), 0), dm = (d) => d ? " (" + E.dow(d) + " " + Number(d.slice(8)) + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(d.slice(5, 7)) - 1] + ")" : "";
+      const txt = (xs) => xs.map(x => x.text + (x.amount != null ? " $" + Number(x.amount).toFixed(2) : " · no price") + dm(x.boughtDate)).join(" · ");
+      const setPaid = (xs, v) => async () => { for (const x of xs) await store.writeShop(Object.assign({}, x, { paidBack: v, paidBackOn: v ? S.today : null })); render(); };
+      const rows = [];
+      for (const k of SHOP_KIDS) { const lab = (R.people[k] || { label: k }).label, due = all.filter(x => x.boughtBy === k && !x.paidBack), paid = all.filter(x => x.boughtBy === k && x.paidBack && (days.includes(x.boughtDate) || (x.paidBackOn && x.paidBackOn >= E.addDays(S.today, -6))));
+        if (due.length) { const np = due.filter(x => x.amount == null).length;
+          rows.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, lab + " · $" + sum(due).toFixed(2) + " to pay back" + (np ? " · " + np + " with no price" : "")), h("div", { class: "s" }, txt(due))), S.me === "Mama" ? h("button", { class: "btn sm", onclick: setPaid(due, true) }, "Paid back") : null)); }
+        if (paid.length) rows.push(h("div", { class: "li done" }, h("div", { style: "text-decoration:line-through" }, h("div", { class: "n" }, lab + " · $" + sum(paid).toFixed(2) + " · paid back"), h("div", { class: "s" }, txt(paid))), S.me === "Mama" ? h("button", { class: "btn quiet sm", onclick: setPaid(paid, false) }, "Undo") : null)); }
+      if (rows.length) { const open = all.filter(x => !x.paidBack);
+        main.appendChild(sec("💵 Bought with their own money · " + (open.length ? (sum(open) ? "$" + sum(open).toFixed(2) : open.length + " item" + (open.length > 1 ? "s" : "")) + " to pay back" : "all paid back"), h("div", { class: "list" }, rows))); } }
     // urgent runs
     { const ur = S.shop.filter(x => x.status === "bought" && x.boughtBy && E.mondayOf(x.boughtDate) === W.week && runCounts(runOf(x)));
       if (ur.length) { const by = {}; for (const x of ur) { const b = by[x.boughtBy] || (by[x.boughtBy] = { n: 0, runs: {}, amt: 0, has: false }); b.n++; b.runs[x.boughtDate] = 1; if (x.amount != null) { b.amt += x.amount; b.has = true; } }
@@ -2520,7 +2529,7 @@
           h("div", { class: "list" }, wm.map(m => h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, m.area + " · left by " + (m.who ? R.people[m.who].label : "unknown")), h("div", { class: "s" }, dayShort(m.date) + " · found by " + (R.people[m.by] || { label: m.by }).label + (m.note ? " · " + m.note : ""))),
             S.me === "Mama" ? h("button", { class: "btn quiet sm", title: "Remove (not fair / mistake)", onclick: () => store.deleteMess(m.id) }, "✕") : null)))))); } }
     // before 10 pm: on-time score and the family reward
-    { const rp_ = rewardPicker(W.week); if (rp_) main.appendChild(sec("⏰ Before midnight · this week", rp_)); }
+    { const rp_ = rewardPicker(W.week); if (rp_) main.appendChild(sec("⏰ Before midnight · " + wkWord, rp_)); }
     // 🍅 focus this week (information only)
     { const fd = Object.values(S.done).filter(d => d && d.focus && d.week === W.week && !d.deleted); if (fd.length) { const by = {}; for (const d of fd) by[d.person] = (by[d.person] || 0) + d.focus;
       main.appendChild(sec("🍅 Focus", h("div", { class: "list" }, h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, Object.keys(by).map(p => (R.people[p] || { label: p }).label + " " + Math.floor(by[p] / 15) + " 🍅").join(" · ")), h("div", { class: "s" }, "1 🍅 = 15 focused minutes. Information only, not on the ledger.")))))); } }
@@ -2533,16 +2542,16 @@
         rows.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, lab + ": standard " + s0 + " → " + sug + " min?"), h("div", { class: "s" }, xs.length + " answers, mostly " + (slow >= 3 ? "slower" : "faster") + " · middle answer " + med + " min")),
           S.me === "Mama" ? h("div", { style: "display:flex;gap:6px" }, h("button", { class: "btn sm", onclick: () => store.writeSettings({ std: Object.assign({}, STD, { [c]: sug }), stdKeep: Object.assign({}, KEEP, { [c]: S.today }) }) }, "Change"), h("button", { class: "btn quiet sm", onclick: () => store.writeSettings({ stdKeep: Object.assign({}, KEEP, { [c]: S.today }) }) }, "Keep")) : null)); }
       if (rows.length) main.appendChild(sec("Times to adjust", h("div", { class: "list" }, rows))); }
-    { const hg = habitGrid(W); if (hg) main.appendChild(sec("Habits this week", hg)); }
+    { const hg = habitGrid(W); if (hg) main.appendChild(sec("Habits " + wkWord, hg)); }
     { const g = gymReview(W); if (g) main.appendChild(sec("🏋️ Gym money", g)); }
     // My Room Reset, quiet daily tick
     { const resets = W.assignments.filter(a => a.chore === "roomReset" && a.date <= S.today); const by = {};
       for (const a of resets) { const p = effPerson(a); by[p] = by[p] || [0, 0, 0]; by[p][1]++; if (S.done[a.id]) by[p][0]++; if (doneLate(a)) by[p][2]++; }
       if (Object.keys(by).length) main.appendChild(sec("My Room Reset, days done", h("div", { class: "list" }, Object.keys(by).map(p => h("div", { class: "li" }, h("div", { class: "n" }, R.people[p].label), h("div", { class: "s" }, by[p][0] + " of " + by[p][1] + " days" )))))); }
     // week log
-    const items = [];
-    for (const sw of swapsAll()) items.push([sw.date, "Swap " + sw.status + " · " + R.people[sw.from].label + " ↔ " + R.people[sw.to].label + " · " + sw.give.map(i => (A(i) || {}).label).join(" + ") + " for " + sw.take.map(i => (A(i) || {}).label).join(" + ")]);
-    for (const o of Object.values(S.done).filter(d => d && d.override && d.week === W.week && d.type !== "swap")) items.push([o.date, (o.type === "claim" ? "Claimed" : "Reassigned") + " · " + (A(o.id.replace(":override", "")) || {}).label + " · " + (R.people[o.from] || {}).label + " → " + R.people[o.person].label]);
+    const items = [], AW = (id) => W.assignments.find(a => a.id === id) || A(id);
+    for (const sw of Object.values(S.done).filter(d => d && d.swap && !d.deleted && d.week === W.week)) items.push([sw.date, "Swap " + sw.status + " · " + R.people[sw.from].label + " ↔ " + R.people[sw.to].label + " · " + sw.give.map(i => (AW(i) || {}).label).join(" + ") + " for " + sw.take.map(i => (AW(i) || {}).label).join(" + ")]);
+    for (const o of Object.values(S.done).filter(d => d && d.override && d.week === W.week && d.type !== "swap")) items.push([o.date, (o.type === "claim" ? "Claimed" : "Reassigned") + " · " + (AW(o.id.replace(":override", "")) || {}).label + " · " + (R.people[o.from] || {}).label + " → " + R.people[o.person].label]);
     for (const o of Object.values(S.done).filter(d => d && d.skip && !d.deleted && d.week === W.week)) items.push([o.date, (o.loadSkip ? "Laundry skipped · " : "Cancelled · ") + (o.label || o.chore) + " · " + ((R.people[o.person] || {}).label || "")]);
     for (const o of Object.values(S.done).filter(d => d && d.pass && d.week === W.week)) items.push([o.date, "Passed · " + (o.chore === "grandparents" ? "Grandparents" : "Sous-chef") + " · " + R.people[o.person].label]);
     for (const m of messList(W.week)) items.push([m.date, "Bathroom mess · " + R.people[m.person].label]);
@@ -2550,11 +2559,11 @@
     for (const o of Object.values(S.done).filter(d => d && d.back && !d.deleted && d.week === W.week)) items.push([o.date, "Was done, ticked later by Mama · " + (o.label || o.chore) + " · " + (o.covered && o.owner ? "🛟 " + ((R.people[o.person] || {}).label || "") + " for " + ((R.people[o.owner] || {}).label || "") : ((R.people[o.person] || {}).label || ""))]);
     const red = overdueList();
     items.sort((x, y) => (x[0] < y[0] ? -1 : 1));
-    main.appendChild(sec("This week's log", h("div", { class: "list" },
-      items.length ? items.map(([d, t]) => h("div", { class: "li" }, h("div", { class: "s", style: "color:var(--ink);font-size:14px" }, t), h("div", { class: "s" }, E.dow(d)))) : h("p", { class: "note" }, "Nothing unusual this week."),
+    main.appendChild(sec(rvLast ? "Last week's log" : "This week's log", h("div", { class: "list" },
+      items.length ? items.map(([d, t]) => h("div", { class: "li" }, h("div", { class: "s", style: "color:var(--ink);font-size:14px" }, t), h("div", { class: "s" }, E.dow(d)))) : h("p", { class: "note" }, "Nothing unusual " + wkWord + "."),
       red.length ? h("div", { class: "li overdue" }, h("div", { class: "s", style: "color:var(--red);font-size:14px" }, "Still red: " + red.map(o => R.people[o.person].label + " · " + o.what).join(", "))) : null)));
     // next week
-    const nx = E.addDays(W.week, 7);
+    const nx = E.addDays(CW.week, 7);
     const N = S.nextWeek;
     const nextBlock = h("div", {});
     if (N) {
@@ -2571,10 +2580,10 @@
       nextBlock.appendChild(h("div", { class: "note", style: "margin-top:8px" }, "Planned minutes · " + R.order.map(p => R.people[p].label + " " + PM[p] + (TG[p] != null ? " (target " + TG[p] + ")" : "")).join(" · ")));
     } else nextBlock.appendChild(h("p", { class: "note" }, "Next week isn't generated yet."));
     if (isMgr()) {
-      const sun = E.addDays(W.week, 6);
+      const sun = E.addDays(CW.week, 6);
       nextBlock.appendChild(h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:10px" },
         !N ? h("button", { class: "btn", onclick: () => ensureWeek(nx) }, "Generate next week") : null,
-        N && !N.locked ? h("button", { class: "btn quiet", onclick: async () => { const l = E.ledger(R, Object.values(S.done), sun); await store.writeWeek(E.generateWeek(R, nx, l, S.away, S.settings, { adjust: weekAdjust(nx), messPrev: messCount(W.week) })); } }, "Re-solve") : null,
+        N && !N.locked ? h("button", { class: "btn quiet", onclick: async () => { const l = E.ledger(R, Object.values(S.done), sun); await store.writeWeek(E.generateWeek(R, nx, l, S.away, S.settings, { adjust: weekAdjust(nx), messPrev: messCount(CW.week) })); } }, "Re-solve") : null,
         N && !N.locked ? h("button", { class: "btn", onclick: async () => { await store.writeWeek(Object.assign({}, N, { locked: true, lockedAt: new Date().toISOString() })); } }, "Lock next week") : null,
         N && N.locked ? h("span", { class: "note" }, "Locked " + new Date(N.lockedAt).toLocaleString("en-CA", { weekday: "short", hour: "2-digit", minute: "2-digit" })) : null));
     }
