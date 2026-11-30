@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795420000"></script>
-<script src="./engine.js?v=1795420000"></script>
-<script>window.VATRA_BUILD="1795420000";</script>
+<script src="./rules.js?v=1795421000"></script>
+<script src="./engine.js?v=1795421000"></script>
+<script>window.VATRA_BUILD="1795421000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1212,16 +1212,24 @@
   const runOf = (x) => S.shop.filter(y => y.status === "bought" && y.boughtBy && y.boughtBy === x.boughtBy && y.boughtDate === x.boughtDate);
   const runCounts = (run) => run.some(y => isUrg(y) || y.extra || y.amount != null);
   const runAmt = (x) => runOf(x).some(y => y.amount != null);
+  // A kid's run asks whose money paid: "My money" puts the total on Mama's pay-back list in the Review (Mama, 29 Nov 23:52)
   function amtBox(x) {
+    if (SHOP_KIDS.includes(x.boughtBy)) return amtBoxKid(x);
     const inp = h("input", { type: "text", inputmode: "decimal", placeholder: "$ total", style: "width:80px;font:inherit;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" });
     const save = () => { const v = parseFloat(String(inp.value).replace(",", ".").replace(/[^0-9.]/g, "")); if (!(v >= 0)) return; store.writeShop(Object.assign({}, x, { amount: Math.round(v * 100) / 100 })); };
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); save(); } });
     return h("div", { style: "display:flex;gap:6px;align-items:center;margin-top:4px" }, inp, h("button", { class: "btn quiet sm", onclick: save }, "Save"), h("span", { class: "s" }, "optional"));
   }
+  function amtBoxKid(x) {
+    const inp = h("input", { type: "text", inputmode: "decimal", placeholder: "$ total", style: "width:80px;font:inherit;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" });
+    const save = (own) => () => { const v = parseFloat(String(inp.value).replace(",", ".").replace(/[^0-9.]/g, "")); if (!(v >= 0)) { inp.focus(); return; } store.writeShop(Object.assign({}, x, { amount: Math.round(v * 100) / 100, extra: own, ownMoney: own })); };
+    return h("div", { style: "margin-top:4px" }, h("div", { style: "display:flex;gap:6px;align-items:center;flex-wrap:wrap" }, inp, h("button", { class: "btn sm", onclick: save(true) }, "💵 My money"), h("button", { class: "btn quiet sm", onclick: save(false) }, "Not my money")),
+      h("div", { class: "s", style: "margin-top:4px" }, "Who paid? My money = Mama pays you back."));
+  }
   async function shopToggle(x) {
     if (x.status === "bought") {
       // uncross: keep the run total by moving it to another item of the same run
-      if (x.amount != null) { const other = runOf(x).find(y => y.id !== x.id); if (other) await store.writeShop(Object.assign({}, other, { amount: (other.amount || 0) + x.amount })); }
+      if (x.amount != null) { const other = runOf(x).find(y => y.id !== x.id); if (other) await store.writeShop(Object.assign({}, other, { amount: (other.amount || 0) + x.amount, extra: !!(other.extra || x.extra), ownMoney: !!(other.ownMoney || x.ownMoney) })); }
       return store.writeShop(Object.assign({}, x, { status: "open", boughtAt: null, boughtDate: null, boughtBy: null, amount: null, extra: false }));
     }
     const mark = async (p) => { await store.writeShop(Object.assign({}, x, { status: "bought", boughtAt: new Date().toISOString(), boughtDate: S.today, boughtBy: p })); if (!shopOpen) shopSheet(); };
@@ -1234,7 +1242,7 @@
     const who = (R.people[x.by] || { label: x.by || "" }).label;
     const row = h("div", { class: "li shoprow" + (bought ? " done" : "") + (isUrg(x) && !bought ? " overdue" : ""), role: "checkbox", "aria-checked": bought ? "true" : "false" },
       h("div", { class: "chk" + (bought ? " on" : "") }, bought ? "✓" : ""),
-      h("div", { class: "stxt" }, x.text, who ? h("span", { class: "swho" }, who) : null, x.extra ? h("span", { class: "swho" }, ["own money", x.amount != null ? "$" + Number(x.amount).toFixed(2) : null, x.where].filter(Boolean).join(" · ")) : null),
+      h("div", { class: "stxt" }, x.text, who ? h("span", { class: "swho" }, who) : null, x.extra ? h("span", { class: "swho" }, ["my money", x.amount != null ? "$" + Number(x.amount).toFixed(2) : null, x.where].filter(Boolean).join(" · ")) : null),
       h("button", { class: "more", title: "Move or delete", onclick: (e) => { e.stopPropagation(); S._shopEdit = S._shopEdit === x.id ? null : x.id; refreshShopSheet(); } }, "⋯"));
     row.addEventListener("click", (e) => { if (e.target.closest("button,input,select")) return; shopToggle(x); });
     if (S._shopEdit !== x.id) return row;
@@ -1305,7 +1313,7 @@
     const by = (k) => w.filter(x => listOf(x) === k), nb = Object.values(runs).reduce((t, xs) => t + xs.length, 0);
     return h("div", {}, grp("🔴 Urgent", by("urgent")), grp("Costco", by("costco")), grp("Lufa", by("lufa")), nb ? foldBox("✓ Bought today (" + nb + ")", Object.keys(runs).map(p => runBlock(p, runs[p])), "_boughtOpen") : null);
   }
-  /* "Extra I bought with my money": kids only, with the details (price) on add (Mama, 8 Nov 11:31) */
+  /* "Bought with my money for the home" (was "Extra I bought with my money" until 29 Nov): kids only, with the details (price) on add (Mama, 8 Nov 11:31) */
   const SHOP_KIDS = ["Maya", "Sofia", "Corvin"];
   function shopPane() {
     const flags = { list: "urgent", bought: false };
@@ -1323,7 +1331,7 @@
         flags.bought ? { status: "bought", extra: true, ownMoney: true, boughtAt: now, boughtDate: S.today, boughtBy: by, amount: v >= 0 ? Math.round(v * 100) / 100 : null } : {}));
       box.checked = false; flags.bought = false; amt.value = ""; det.style.display = "none"; refreshShopSheet(); };
     return h("div", {}, addRow("Add an item, e.g. oat milk ×2", onAdd,
-      h("div", {}, h("div", { class: "shopcats" }, cats.map(([k]) => cb[k])), canExtra ? h("label", { class: "boughtbox", style: "margin:6px 0 0" }, box, " Extra I bought with my money") : null, det),
+      h("div", {}, h("div", { class: "shopcats" }, cats.map(([k]) => cb[k])), canExtra ? h("label", { class: "boughtbox", style: "margin:6px 0 0" }, box, " Bought with my money for the home") : null, det),
       () => flags.bought ? SHOP_KIDS : R.order), shopList());
   }
   function refreshShopSheet() { if (!shopOpen) return; if (S._chefSheet) return chefSheet(S._chefSheet); const box = document.getElementById("shoplist"); if (box) { box.innerHTML = ""; box.appendChild(S._shopTab === "meals" ? mealsPane() : shopPane()); } }
@@ -2504,11 +2512,8 @@
           rows.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, lab + " · $" + sum(due).toFixed(2) + " to pay back" + (np ? " · " + np + " with no price" : "")), h("div", { class: "s" }, txt(due))), S.me === "Mama" ? h("button", { class: "btn sm", onclick: setPaid(due, true) }, "Paid back") : null)); }
         if (paid.length) rows.push(h("div", { class: "li done" }, h("div", { style: "text-decoration:line-through" }, h("div", { class: "n" }, lab + " · $" + sum(paid).toFixed(2) + " · paid back"), h("div", { class: "s" }, txt(paid))), S.me === "Mama" ? h("button", { class: "btn quiet sm", onclick: setPaid(paid, false) }, "Undo") : null)); }
       if (rows.length) { const open = all.filter(x => !x.paidBack);
-        main.appendChild(sec("💵 Bought with their own money · " + (open.length ? (sum(open) ? "$" + sum(open).toFixed(2) : open.length + " item" + (open.length > 1 ? "s" : "")) + " to pay back" : "all paid back"), h("div", { class: "list" }, rows))); } }
-    // urgent runs
-    { const ur = S.shop.filter(x => x.status === "bought" && x.boughtBy && E.mondayOf(x.boughtDate) === W.week && runCounts(runOf(x)));
-      if (ur.length) { const by = {}; for (const x of ur) { const b = by[x.boughtBy] || (by[x.boughtBy] = { n: 0, runs: {}, amt: 0, has: false }); b.n++; b.runs[x.boughtDate] = 1; if (x.amount != null) { b.amt += x.amount; b.has = true; } }
-        main.appendChild(sec("🛒 Bought for the home", h("div", { class: "list" }, h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, Object.keys(by).map(p => (R.people[p] || { label: p }).label + " " + Object.keys(by[p].runs).length + " run" + (Object.keys(by[p].runs).length > 1 ? "s" : "") + (by[p].has ? " ($" + by[p].amt.toFixed(2) + ")" : "")).join(" · ")), h("div", { class: "s" }, ur.map(x => x.text).join(", "))))))); } }
+        main.appendChild(sec("💵 Bought with their own money for the home · " + (open.length ? (sum(open) ? "$" + sum(open).toFixed(2) : open.length + " item" + (open.length > 1 ? "s" : "")) + " to pay back" : "all paid back"), h("div", { class: "list" }, rows))); } }
+    // "🛒 Bought for the home" (all runs) removed: the review lists only what the kids paid themselves (Mama, 29 Nov 23:52)
     // rewards
     { const rw = S.asks.filter(x => x.reward && x.status === "done" && (owed(x) || E.mondayOf(x.paidDate || x.doneDate || x.date) === W.week));
       if (rw.length) main.appendChild(sec("🎁 Rewards", h("div", { class: "list" }, rw.map(x => h("div", { class: "li" + (owed(x) ? " overdue" : " done") }, h("div", {}, h("div", { class: "n" }, x.reward + " · " + (R.people[x.from] || {}).label + " → " + (R.people[x.to] || {}).label), h("div", { class: "s" }, x.text + " · " + (owed(x) ? "owed" : "paid " + fmtDay(x.paidDate).replace(/,.*/, "")))), rewardBtn(x)))))); }
