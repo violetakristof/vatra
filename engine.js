@@ -23,7 +23,7 @@
   function stdFor(rules, chore, person) { const pp = (rules.stdPerson || {})[person]; return pp && pp[chore] != null ? pp[chore] : (rules.std || {})[chore]; }
   function minutesOf(rules, c) {
     const std = rules.std || {}, m = c.minutes || 0;
-    if (c.skip || c.override || c.pass || c.swap || c.move || c.cancel || c.deleted) return 0;
+    if (c.skip || c.override || c.pass || c.swap || c.move || c.postpone || c.cancel || c.deleted) return 0;
     if (ZONES.includes(c.chore)) return c.daily ? (rules.zoneDayMinutes || 0) : 0; // zones: per day ticked, not at "Week done"
     if (String(c.id || "").startsWith("ask:") || c.chore === "digital") return m;
     if (c.helper || / · helper/.test(c.label || "")) return m;

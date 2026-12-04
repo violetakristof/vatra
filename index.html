@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795424000"></script>
-<script src="./engine.js?v=1795424000"></script>
-<script>window.VATRA_BUILD="1795424000";</script>
+<script src="./rules.js?v=1795425000"></script>
+<script src="./engine.js?v=1795425000"></script>
+<script>window.VATRA_BUILD="1795425000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -592,15 +592,17 @@
   function zoneTiles() { const Z = viewByWeek(zoneWeekOf(S.today)) || V(); return Z ? Z.assignments.filter(a => a.kind === "zone") : []; }
   function viewOf(wkDoc) {
     const moves = Object.values(S.done).filter(d => d && (d.move || d.cancel) && d.week === wkDoc.week);
+    const PP = {}; for (const d of Object.values(S.done)) if (d && d.postpone && d.week === wkDoc.week) PP[d.tile] = d.date; // → next day (Mama, 3 Dec 19:38)
     const STD = (S.settings && S.settings.std) || {};
     const OFFP = ((S.settings && S.settings.offPick) || {})[wkDoc.week] || "";
     const ovr = OFFP ? Object.keys(S.done).filter(k => k.endsWith(":override") && k.startsWith(wkDoc.week)).map(k => k + S.done[k].person).join(",") : "";
-    const key = wkDoc.generatedAt + "|" + moves.map(m => m.id + m.date).join(",") + "|" + JSON.stringify(STD) + "|" + OFFP + "|" + ovr;
+    const key = wkDoc.generatedAt + "|" + moves.map(m => m.id + m.date).join(",") + "|" + JSON.stringify(STD) + "|" + OFFP + "|" + ovr + "|" + JSON.stringify(PP);
     let key2 = key; if (wkDoc.week === FIRST_SUN) { const d2 = [S.prevWeek, S.week].find(x => x && x.week === "2026-11-02"); if (d2) { viewOf(d2); key2 = key + "|" + ((_vc["2026-11-02"] || {}).key || ""); } }
     const c = _vc[wkDoc.week]; if (c && c.key === key2) return c.v;
     const byLoad = {}; for (const m of moves) if (m.move) byLoad[m.load] = m.date;
     const cancelled = new Set(moves.filter(m => m.cancel).map(m => m.load));
     const w = Object.assign({}, wkDoc, { assignments: wkDoc.assignments.filter(a => !(HIDE_TATA.includes(a.chore) && a.person === "Tata") && (a.load == null || !cancelled.has(a.load)) && !(R.startDate && (a.date || a.due) < R.startDate)).map(a => {
+      if (PP[a.id]) a = Object.assign({}, a, { date: PP[a.id], due: PP[a.id], postponedFrom: a.date });
       if (a.load == null || byLoad[a.load] == null) return a;
       const d = byLoad[a.load]; const nd = a.dayAfter ? E.addDays(d, 1) : d;
       return Object.assign({}, a, { date: nd, due: nd, moved: true });
@@ -713,6 +715,20 @@
     const wk = a.week || S.week.week, id = wk + "#load" + a.load + ":move";
     await store.writeDone(id, { id, move: true, load: a.load, date, week: wk, person: S.me, minutes: 0, counts: false });
     await store.log({ type: "move", chore: "load " + (a.load + 1), to: date, by: S.me });
+  }
+
+  // → Next day (Mama, 3 Dec 19:38: "make the fridge task movable for next day to friday, then to saturday"): one day at a time, never past Saturday
+  const POSTPONE = ["fridge"];
+  function postponeTo(a) { if (!a.date || !a.week) return null; const nx = E.addDays(a.date, 1), d = nx < S.today ? S.today : nx; return d <= wkDates(a.week)[6] ? d : null; }
+  async function postpone(a) {
+    const date = postponeTo(a); if (!date) return; const id = a.id + ":postpone", prev = S.done[id];
+    await store.writeDone(id, { id, postpone: true, tile: a.id, chore: a.chore, label: a.label, date, from: (prev && prev.from) || a.date, week: a.week, person: effPerson(a), by: S.me, minutes: 0, counts: false });
+    await store.log({ type: "postpone", chore: a.chore, to: date, by: S.me });
+  }
+  function postponeBtn(a, st) {
+    if (!POSTPONE.includes(a.chore) || !["pending", "overdue", "future"].includes(st)) return null;
+    const d = postponeTo(a); if (!d) return null;
+    return h("button", { class: "btn quiet sm", title: "Move to the next day", onclick: () => postpone(a) }, "→ " + E.dow(d));
   }
 
   // ⏭ Skip a laundry day (Mama, 28 Nov 23:28: "add a button that only mama can operate"): wash, fold and deliver cancelled together; no minutes, no miss
@@ -2220,6 +2236,7 @@
     if (st === "done") { out.push(h("button", { class: "btn quiet sm", onclick: () => undo(a) }, "Undo")); }
     if (st === "passed") out.push(h("button", { class: "btn quiet sm", onclick: () => store.deleteDone(a.id + ":pass") }, "Unpass"));
     { const ls = loadSkipBtn(a, st); if (ls) out.push(ls); }
+    { const pb = postponeBtn(a, st); if (pb) out.push(pb); }
     { const cx = cancelBtn(a, st); if (cx) out.push(cx); }
     return out;
   }
@@ -2230,6 +2247,7 @@
     if (st === "cancelled" && loadSkipped(a)) return "Laundry skipped · nothing to do";
     if (st === "cancelled") return (S.done[skipId(a)] || {}).defer ? "Skipped this round · next round in 2 weeks" : "Cancelled by Mama · nothing to do";
     if (a.note) parts.push(a.note);
+    if (a.postponedFrom && st !== "done") parts.push("moved from " + E.dow((S.done[a.id + ":postpone"] || {}).from || a.postponedFrom));
     if (st === "locked") parts.push("waits for " + (A(a.dependsOn) || {}).label);
     else if (st === "done" && (S.done[a.id] || {}).covered) { const d = S.done[a.id]; parts.push(d.person === effPerson(a) ? "done" : "🛟 covered by " + ((R.people[d.person] || {}).label || d.person)); }
     else if (st === "done") { const d = S.done[a.id] || {}; parts.push((doneLate(a) ? "done late" : d.back ? "done · ticked later by Mama" : "done") + helpedBy(a) + (d.focus ? " · " + d.focus + " min 🍅" : "") + (d.real && d.pace !== "ok" ? " · took ~" + d.real + " min" : "")); }
@@ -2589,6 +2607,7 @@
     for (const o of Object.values(S.done).filter(d => d && d.pass && d.week === W.week)) items.push([o.date, "Passed · " + (o.chore === "grandparents" ? "Grandparents" : "Sous-chef") + " · " + R.people[o.person].label]);
     for (const m of messList(W.week)) items.push([m.date, "Bathroom mess · " + R.people[m.person].label]);
     for (const o of Object.values(S.done).filter(d => d && (d.move || d.cancel) && d.week === W.week)) items.push([o.date, o.cancel ? "Laundry load " + (o.load + 1) + " cancelled" : "Laundry load " + (o.load + 1) + " moved to " + E.dow(o.date)]);
+    for (const o of Object.values(S.done).filter(d => d && d.postpone && d.week === W.week)) items.push([o.date, (o.label || o.chore) + " moved to " + E.dow(o.date) + " · " + ((R.people[o.person] || {}).label || "")]);
     for (const o of Object.values(S.done).filter(d => d && d.back && !d.deleted && d.week === W.week)) items.push([o.date, "Was done, ticked later by Mama · " + (o.label || o.chore) + " · " + (o.covered && o.owner ? "🛟 " + ((R.people[o.person] || {}).label || "") + " for " + ((R.people[o.owner] || {}).label || "") : ((R.people[o.person] || {}).label || ""))]);
     const red = overdueList();
     items.sort((x, y) => (x[0] < y[0] ? -1 : 1));
