@@ -367,9 +367,9 @@
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
 </style>
-<script src="./rules.js?v=1795425000"></script>
-<script src="./engine.js?v=1795425000"></script>
-<script>window.VATRA_BUILD="1795425000";</script>
+<script src="./rules.js?v=1795426000"></script>
+<script src="./engine.js?v=1795426000"></script>
+<script>window.VATRA_BUILD="1795426000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2807,6 +2807,11 @@
       await store.writeDone(a.id, Object.assign({ id: a.id, chore: a.chore, person, minutes: (a.counts === false && !claimedCook) ? 0 : a.minutes, measured: null, focus: null, bucket: a.minutes, check: false, date: d, week: a.week, fixed: !!a.fixed, at }, back)); }
     store.log({ type: "wasDone", chore: a.chore, label: a.label, person, date: d, by: S.me });
   }
+  // ✕ Cancel in Go over reds (Mama, 13 Dec 23:25: "when I go over reds I want to be able to cancel some of them"): the usual skip doc, dated on the job's own day.
+  // Same as ✕ Cancel anywhere else: 0 minutes, not a miss, never red, not Not done, left out of that night's 🔥.
+  async function cancelRed(a) { const id = skipId(a), d = redDay(a); if (S.done[id]) return;
+    await store.writeDone(id, { id, skip: true, back: true, chore: a.chore, label: a.label, person: effPerson(a), minutes: 0, date: d, week: a.week || (S.week && S.week.week), by: S.me, backAt: new Date().toISOString() });
+    await store.log({ type: "skip", chore: a.chore, label: a.label, person: effPerson(a), date: d, by: S.me, back: true }); }
   function openReds() { S._reds = {}; S._redsPick = null; redsSheet(); }
   function redsSheet() {
     if (!isMgr()) return;
@@ -2814,18 +2819,20 @@
     const red = redList(), all = red.concat(Object.values(marked).filter(a => !red.some(x => x.id === a.id)));
     const dtxt = (d) => { const dt = E.parse(d); return E.dow(d) + " " + dt.getDate() + " " + dt.toLocaleString("en-CA", { month: "short" }); };
     const lbl = (p) => (R.people[p] || { label: p }).label;
-    const row = (a) => { const ok = !!marked[a.id] && !!S.done[a.id], dn = S.done[a.id] || {}, cv = ok && dn.covered && dn.person !== effPerson(a), pick = !ok && S._redsPick === a.id;
-      const li = h("div", { class: "li" + (ok ? " done" : " overdue") }, h("div", {}, h("div", { class: "n" }, a.label.replace(" · by 5 pm", "")), h("div", { class: "s" }, cv ? "🛟 done by " + lbl(dn.person) + " on " + dtxt(redDay(a)) + " · minutes to " + lbl(dn.person) : ok ? "counted as done on " + dtxt(redDay(a)) + ", on time" : dtxt(redDay(a)) + (a.ask ? " · ask" : "") + " · not ticked")),
-        ok ? h("button", { class: "btn quiet sm", onclick: async () => { delete marked[a.id]; await undo(a); redsSheet(); } }, "Undo")
+    const row = (a) => { const cx = !!marked[a.id] && !!S.done[skipId(a)], ok = !cx && !!marked[a.id] && !!S.done[a.id], dn = S.done[a.id] || {}, cv = ok && dn.covered && dn.person !== effPerson(a), pick = !ok && !cx && S._redsPick === a.id;
+      const li = h("div", { class: "li" + (cx ? " cancelled" : ok ? " done" : " overdue") }, h("div", {}, h("div", { class: "n" }, a.label.replace(" · by 5 pm", "")), h("div", { class: "s" }, cx ? "cancelled · " + dtxt(redDay(a)) + " · nothing to do, no miss" : cv ? "🛟 done by " + lbl(dn.person) + " on " + dtxt(redDay(a)) + " · minutes to " + lbl(dn.person) : ok ? "counted as done on " + dtxt(redDay(a)) + ", on time" : dtxt(redDay(a)) + (a.ask ? " · ask" : "") + " · not ticked")),
+        cx ? h("button", { class: "btn quiet sm", style: "opacity:1", onclick: async () => { delete marked[a.id]; await unskipTile(a); redsSheet(); } }, "Undo")
+        : ok ? h("button", { class: "btn quiet sm", onclick: async () => { delete marked[a.id]; await undo(a); redsSheet(); } }, "Undo")
            : h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" }, h("button", { class: "btn sm", onclick: async () => { marked[a.id] = a; S._redsPick = null; await wasDone(a); redsSheet(); } }, "✓ Was done"),
                h("button", { class: "btn quiet sm", title: "Done by someone else", onclick: () => { S._redsPick = pick ? null : a.id; redsSheet(); } }, "🛟 By…"),
-               !a.ask && !isDaily(a) ? h("button", { class: "btn quiet sm", title: "Still needs doing: a fresh job this week, due Saturday", onclick: async () => { S._redsPick = null; await moveToThisWeek(a); redsSheet(); } }, "→ This week") : null));
+               !a.ask && !isDaily(a) ? h("button", { class: "btn quiet sm", title: "Still needs doing: a fresh job this week, due Saturday", onclick: async () => { S._redsPick = null; await moveToThisWeek(a); redsSheet(); } }, "→ This week") : null,
+               h("button", { class: "btn quiet sm", style: "border-color:var(--red);color:var(--red)", title: "Cancel: wasn't needed, no miss, no minutes", onclick: async () => { marked[a.id] = a; S._redsPick = null; await cancelRed(a); redsSheet(); } }, "✕ Cancel")));
       if (!pick) return li;
       return h("div", {}, li, h("div", { class: "pick", style: "margin:6px 0 4px" }, h("span", { class: "note", style: "align-self:center" }, "Done by:"), coverers(a).map(p => h("button", { onclick: async () => { marked[a.id] = a; S._redsPick = null; await wasDone(a, p); redsSheet(); } }, lbl(p))))); };
-    const kids = [h("h3", {}, "🔴 Go over reds"), h("p", { class: "note" }, "Jobs whose day ended without a Done. Tap ✓ Was done if the owner really did it: it then counts on its own day, on time (minutes, 🔥 night, review). Tap 🛟 By… if someone else did it: the minutes go to them, and for the owner it stays a miss, like Covered. Tap → This week if it still needs doing: it becomes a fresh job due Saturday. Whatever is left becomes Not done when you close the week.")];
+    const kids = [h("h3", {}, "🔴 Go over reds"), h("p", { class: "note" }, "Jobs whose day ended without a Done. Tap ✓ Was done if the owner really did it: it then counts on its own day, on time (minutes, 🔥 night, review). Tap 🛟 By… if someone else did it: the minutes go to them, and for the owner it stays a miss, like Covered. Tap → This week if it still needs doing: it becomes a fresh job due Saturday. Tap ✕ Cancel if it wasn't needed: no miss, no minutes, not in that night's 🔥. Whatever is left becomes Not done when you close the week.")];
     if (!all.length) kids.push(h("p", { class: "note" }, "Nothing red."));
     for (const p of R.order) { const xs = all.filter(a => effPerson(a) === p).sort((x, y) => (redDay(x) < redDay(y) ? 1 : redDay(x) > redDay(y) ? -1 : 0)); if (!xs.length) continue;
-      const left = xs.filter(a => !(marked[a.id] && S.done[a.id])).length;
+      const left = xs.filter(a => !(marked[a.id] && (S.done[a.id] || S.done[skipId(a)]))).length;
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, R.people[p].label + " · " + (left ? left + " red" : "all cleared")), h("div", { class: "list" }, xs.map(row))); }
     sheet(...kids); S.sheetKeep = true; $("#sheet").scrollTop = keepTop;
   }
