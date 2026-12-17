@@ -420,7 +420,8 @@
   /* the elf */
   .elfbox { position:fixed; left:50%; bottom:0; transform:translateX(-50%); z-index:10000; display:flex; flex-direction:column; align-items:center; pointer-events:auto; animation:elfin .55s cubic-bezier(.2,1.5,.4,1) both; }
   .elfbox.bye { animation:elfout .6s ease-in both; }
-  .elfart { width:min(52vw, 230px); } .elf { display:block; width:100%; height:auto; overflow:visible; }
+  .elfart { width:min(52vw, 230px); }
+  .elfpic { transform-origin:50% 100% !important; } .elfpic img { display:block; width:100%; height:auto; } .elfart .elfpic { width:78%; margin:0 auto 14px; } .slelf .elfpic { width:70%; margin-left:auto; } .elf { display:block; width:100%; height:auto; overflow:visible; }
   .elfsay { background:#FFFDF7; color:#173D2A; border:3px solid #C62F27; border-radius:18px; padding:10px 16px; margin-bottom:-6px; text-align:center; max-width:86vw; box-shadow:0 8px 24px rgba(0,0,0,.25); animation:elfpop .45s .35s cubic-bezier(.2,1.6,.4,1) both; position:relative; }
   .elfsay::after { content:""; position:absolute; left:50%; bottom:-13px; margin-left:-10px; border:10px solid transparent; border-top-color:#C62F27; border-bottom:0; }
   .elfsay b { display:block; font-size:21px; } .elfsay span { display:block; font-size:13px; font-weight:600; color:#5E6B5C; margin-top:2px; }
@@ -465,9 +466,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795440000"></script>
-<script src="./engine.js?v=1795440000"></script>
-<script>window.VATRA_BUILD="1795440000";</script>
+<script src="./rules.js?v=1795441000"></script>
+<script src="./engine.js?v=1795441000"></script>
+<script>window.VATRA_BUILD="1795441000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2151,7 +2152,10 @@
 <g class="elf-stars" fill="#E8B923"><path class="s1" d="M24 100 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M198 170 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M22 190 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M204 86 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
 </svg>`;
   const XCHAR = { Maya: "elf", Tata: "santa", Mama: "mrs", Corvin: "snowman", Sofia: "reindeer" };
-  const XCHAR_SVG = { elf: ELF_SVG, santa: SANTA_SVG, mrs: MRS_SVG, snowman: SNOWMAN_SVG, reindeer: REINDEER_SVG };
+  // Sofia's character is Mama's own picture (sent 16 Dec 22:10), used as it is: sofia.png. It hops as one whole picture. If the file can't load, our drawn reindeer shows instead.
+  const SOFIA_PIC = `<div class="elfpic elf-hop"><img src="./sofia.png?v=1" alt=""></div>`;
+  const XCHAR_SVG = { elf: ELF_SVG, santa: SANTA_SVG, mrs: MRS_SVG, snowman: SNOWMAN_SVG, reindeer: SOFIA_PIC };
+  const charInto = (el, ch) => { el.innerHTML = XCHAR_SVG[ch]; const im = el.querySelector("img"); if (im) im.onerror = () => { el.innerHTML = REINDEER_SVG; }; };
   const charOf = (p) => XCHAR[p] || "elf";
   // Never the same line twice in a row: each character's lines are dealt like a deck and reshuffled only when it runs out (Mama, 21:40)
   const CHEER_ALL = [
@@ -2188,7 +2192,7 @@
     santa: ["Ho ho ho, {n}! I felt that one all the way at the North Pole.", "{n}, I've checked my list. Twice. You're on the good one.", "That's my kind of work, {n}. And I do the whole planet in one night.", "{n}, this year I'm leaving YOU the cookies.", "My beard just curled with pride, {n}.", "{n}, the sleigh has a seat with your name on it.", "Even I couldn't have done it better, {n}. And I've had centuries of practice.", "{n}, keep this up and the reindeer will start working for you.", "I came down a chimney for THIS, {n}. Worth it."],
     mrs: ["Well done, {n}, dear. I'm putting the kettle on.", "{n}, I've been running the North Pole for years. That was properly done.", "Lovely work, {n}. Santa could learn a thing or two.", "{n}, that deserves the good cookies. The ones I hide from Santa.", "I'm adjusting my glasses, {n}. Yes. Spotless.", "{n}, between you and me: you're my favourite on the list today.", "That's how it's done, {n}. I'll knit you a medal.", "{n}, the elves are taking notes. I told them to.", "Now THAT is a woman who gets things done, {n}."],
     snowman: ["Cool. Very cool, {n}. I would know.", "{n}, I'm melting. With pride. Mostly with pride.", "Ice work, {n}!", "{n}, that was so smooth I almost slipped.", "I'd high-five you, {n}, but my arms are sticks.", "{n}, you're on a roll. That's how I was made, too.", "Chill, {n}. You already nailed it.", "Frost-class work, {n}!", "{n}, there's snow one like you.", "My carrot is pointing right at a legend, {n}."],
-    reindeer: ["{n}, I'd fly a lap around the house for that.", "Hoof bump, {n}!", "{n}, the whole herd is cheering. It's loud. Sorry.", "That had real sleigh-pulling energy, {n}.", "{n}, my antlers lit up for you. Literally.", "You're leading the team tonight, {n}.", "{n}, that was oh deer-ly good.", "I'd share my carrots with you, {n}. That's serious.", "{n}, I'd sing about it but you're the singer here."],
+    reindeer: ["{n}, I'd fly a lap around the house for that.", "Hoof bump, {n}!", "{n}, the whole herd is cheering. It's loud. Sorry.", "That had real sleigh-pulling energy, {n}.", "You're leading the team tonight, {n}.", "{n}, that was oh deer-ly good.", "I'd share my carrots with you, {n}. That's serious.", "{n}, I'd sing about it but you're the singer here."],
   };
   const cheerLines = (c) => CHEER_ALL.concat(CHEER_BY[c] || []);
   function elfPick(pool, lines) { let deck = []; try { deck = JSON.parse(localStorage.getItem("vatra.elf." + pool) || "[]"); } catch (e) {}
@@ -2198,7 +2202,7 @@
     if (!xmasOn()) return; const old = document.getElementById("elfbox"); if (old) old.remove();
     const n = (R.people[person] || { label: "" }).label, ch = charOf(person), line = elfPick("cheer:" + ch, cheerLines(ch)).replace(/\{n\}/g, n);
     const box = h("div", { id: "elfbox", class: "elfbox", onclick: () => box.remove() }, h("div", { class: "elfsay" }, h("b", {}, line), h("span", {}, "✓ " + label)));
-    const art = h("div", { class: "elfart" }); art.innerHTML = XCHAR_SVG[ch]; box.appendChild(art);
+    const art = h("div", { class: "elfart" }); charInto(art, ch); box.appendChild(art);
     const snow = h("div", { class: "confetti snow" }); for (let i = 0; i < 46; i++) snow.appendChild(h("i", { style: "left:" + (Math.random() * 100) + "vw;background:" + ["#FFFFFF", "#EAF4FB", "#F3E3A1", "#F6B9B4"][i % 4] + ";animation-delay:" + (Math.random() * 0.9).toFixed(2) + "s" }));
     document.body.appendChild(snow); document.body.appendChild(box); setTimeout(() => { box.classList.add("bye"); }, 3300); setTimeout(() => { box.remove(); snow.remove(); }, 4000);
   }
@@ -2222,7 +2226,7 @@
     const line = elfPick("sl" + tier + ":" + ch, pool).replace(/\{n\}/g, n);
     const sub = tier === "nice" ? "Nothing open today. Keep it that way." : [open ? open + (open === 1 ? " job" : " jobs") + " still open today" : null, reds ? reds + " red" : null].filter(Boolean).join(" · ") + (tier === "red" ? " · it can still be erased" : " · done before midnight = nice list");
     const close = () => { const b = document.getElementById("slbox"); if (b) b.remove(); };
-    const art = h("div", { class: "slelf" }); art.innerHTML = XCHAR_SVG[ch];
+    const art = h("div", { class: "slelf" }); charInto(art, ch);
     const box = h("div", { id: "slbox", class: "slbox " + tier, onclick: (e) => { if (e.target.id === "slbox") close(); } },
       h("div", { class: "slcard" }, art,
         h("div", { class: "sltitle" }, "🎅 Santa's list"),
