@@ -385,6 +385,7 @@
   .xday { align-items:flex-start; } .xday .n { font-weight:700; font-size:14px; } .xday .s { font-size:15px; color:var(--ink); line-height:1.35; margin-top:2px; } .xday.past { opacity:.5; } .xday.now { border-color:var(--green); border-width:2.5px; background:var(--greenbg); }
   .xletter { background:var(--card); border:1.5px solid var(--line); border-left-width:6px; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
   .xletter .xtext { white-space:pre-wrap; font-size:16px; line-height:1.45; -webkit-user-select:text; user-select:text; }
+  .xown { cursor:pointer; gap:10px; } .xown .n { font-weight:700; font-size:15px; line-height:1.25; } .xown .s { font-size:12px; color:var(--mute); margin-top:2px; } .xown .xwho { flex:0 0 auto; display:flex; align-items:center; gap:5px; font-weight:700; font-size:15px; } .xown.done { opacity:.6; }
   .xbake { gap:10px; } .xbake .stxt { flex:1 1 auto; min-width:0; font-size:17px; font-weight:600; line-height:1.25; } .xbake .swho { display:block; font-size:13px; font-weight:500; color:var(--mute); margin-top:1px; } .xbake .more { flex:0 0 auto; border:none; background:none; font-size:18px; color:var(--mute); padding:0 4px; }
   /* ‹ day › bar on Tonight and the Board (Mama, 16 Dec 21:00) */
   .daybar { display:flex; align-items:center; gap:10px; border:1.5px solid transparent; border-radius:14px; padding:4px; margin:-4px; }
@@ -466,9 +467,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795442000"></script>
-<script src="./engine.js?v=1795442000"></script>
-<script>window.VATRA_BUILD="1795442000";</script>
+<script src="./rules.js?v=1795443000"></script>
+<script src="./engine.js?v=1795443000"></script>
+<script>window.VATRA_BUILD="1795443000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -632,13 +633,13 @@
   function xmasPlan(wkDoc, list) {
     const wk = wkDoc.week, nm = (p) => (R.people[p] || { label: p }).label;
     const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, week: wk, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
-    // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 17 Dec 00:33: dining Mama + Maya (Maya stores some of the clothes she brings from Adi there, hers to organize)
+    // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 17 Dec 00:33: dining Mama + Maya (Maya stores some of the clothes she brings from Adi there, hers to organize); 00:34: entryways Sofia + Corvin
     // pairs (Mama, 16 Dec 21:29): the job belongs to ONE person; the other one of the pair can assist or spot-check if they want (🤲 Helped in the long-press)
     const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, note: nm(mate) + " can assist or spot-check" }));
     // a span job: opens on o.date, due Mon 21; returned only for the week view it currently lives in
     const out = [];
     const span = (t) => { const from = t.date, dd = xDoneDate(t.id), day = dd || (S.today < from ? from : S.today > XDUE ? XDUE : S.today);
-      const home = from > XSAT ? XW2 : (dd ? dd : S.today) <= XSAT ? XW1 : XW2; if (home !== wk) return;
+      const home = (dd ? dd : S.today) <= XSAT ? XW1 : XW2; if (home !== wk) return; // through Sat 19 every span job sits in the 14 Dec view (Sunday's ones too, so they can be seen and reassigned early), after that in the 21 Dec view
       out.push(Object.assign(t, { span: true, from, date: day, due: XDUE, note: (t.note ? t.note + " · " : "") + (S.today < from ? "opens " + E.dow(from) + " " + Number(from.slice(8)) + " · " : "") + "any day until Mon 21" })); };
     if (wk === XW1) {
       // the regular weekend jobs of Sat 19 are replaced by the pairs (a job already done stays); Costco and Inbox to Library stay
@@ -653,8 +654,8 @@
     span(one(XW1, "bath", "Corvin", "Sofia", { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
     { const sun = "2026-12-20";
       span(one(XW2, "dining", "Mama", "Maya", { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
-      span(one(XW2, "entry", "Mama", "Corvin", { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
-      span(Object.assign(one(XW2, "vacfloors", "Corvin", "Mama", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
+      span(one(XW2, "entry", "Sofia", "Corvin", { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
+      span(Object.assign(one(XW2, "vacfloors", "Corvin", "Sofia", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
     list.push(...out);
@@ -1922,7 +1923,7 @@
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Opens today. Maya: kitchen (Tata can assist). Corvin: bathroom + closet (Sofia can assist). Afternoon: the tree and the wreath."],
-    ["2026-12-20", "Opens today. Mama: dining + hallways, vitrine and drawers, closets (Maya can assist), and entryways + cubbies (Corvin can assist). Corvin: vacuum + floors after the entryways (Mama can assist). Tata: en-suite, then our room's floors."],
+    ["2026-12-20", "Opens today. Mama: dining + hallways, vitrine and drawers, closets (Maya can assist). Sofia: entryways + cubbies (Corvin can assist). Corvin: vacuum + floors after the entryways (Sofia can assist). Tata: en-suite, then our room's floors."],
     ["2026-12-21", "Last day for every declutter and deep-clean job. Tata: Christmas food shopping. Sheets + Towels."],
     ["2026-12-22", "Baking + cooking. Your prăjitură is on your To-do."],
     ["2026-12-23", "Baking + cooking. Your prăjitură is on your To-do."],
@@ -1949,6 +1950,14 @@
     return h("div", { class: "xadd" }, inp, h("button", { class: "btn", onclick: add }, "Add"));
   }
   function xDelBtn(x, also) { return xCanDel(x) ? h("button", { class: "more", title: "Delete", onclick: async (e) => { e.stopPropagation(); if (also) await also(); await store.deleteXmas(x.id); refreshXmas(true); } }, "✕") : null; }
+  // every Christmas job with its owner, whichever week it lives in (test jobs left out)
+  const xAllJobs = () => { const seen = {}; return [XW1, XW2].flatMap(w => xmasPlan({ week: w, assignments: [] }, [])).filter(a => a.chore !== "xTest" && a.chore !== "sheets" && a.chore !== "grooming" && a.chore !== "roomDeclutter" && !seen[a.id] && (seen[a.id] = 1)).sort((a, b) => ((a.from || a.date) < (b.from || b.date) ? -1 : (a.from || a.date) > (b.from || b.date) ? 1 : 0)); };
+  function xOwners() {
+    const dd = (d) => E.dow(d) + " " + Number(d.slice(8));
+    return h("div", { class: "list" }, xAllJobs().map(a => { const p = effPerson(a), done = !!S.done[a.id];
+      const row = h("div", { class: "li xown" + (done ? " done" : ""), style: "border-left:6px solid " + (PCOL[p] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, (done ? "🎁 " : "") + a.label), h("div", { class: "s" }, (a.span ? "opens " + dd(a.from) + " · by " + dd(a.due) : dd(a.date)) + (a.note && /assist/.test(a.note) ? " · " + a.note.split(" · ")[0] : ""))), h("div", { class: "xwho" }, pdot(p), plabel(p)));
+      row.addEventListener("click", () => { xmasOpen = false; sheetFor(a); }); longPress(row, () => { xmasOpen = false; sheetFor(a); }); return row; }));
+  }
   function xPlanPane() {
     const deco = XDECO.map(([k, label]) => { const id = "xmas_deco_" + k, x = S.xmas.find(y => y.id === id), done = !!(x && x.done);
       const row = h("div", { class: "li shoprow" + (done ? " done" : ""), role: "checkbox", "aria-checked": done ? "true" : "false" }, h("div", { class: "chk" + (done ? " on" : "") }, done ? "✓" : ""), h("div", { class: "stxt" }, label));
@@ -1956,6 +1965,8 @@
     return h("div", {},
       h("div", { class: "list" }, XDAYS.map(([d, t]) => h("div", { class: "li xday" + (d === S.today ? " now" : d < S.today ? " past" : "") }, h("div", {}, h("div", { class: "n" }, xShort(d) + (d === S.today ? " · today" : "")), h("div", { class: "s" }, t))))),
       h("p", { class: "note" }, "Each declutter and deep-clean job opens on its day and can be done any day until Mon 21. It is never late before then. Daily jobs, the dinner chain and laundry stay every day."),
+      h("div", { class: "label", style: "margin-top:14px" }, "👥 Who does what"), h("p", { class: "note" }, isMgr() ? "Tap a job to give it to someone else. Long-press on its tile does the same." : "Tap a job to see what it covers. Only Mama can give it to someone else."), xOwners(),
+      h("p", { class: "note" }, "Not listed: My Room Declutter (everyone but Tata, opens Thu 17), Sheets (Mon 21) and Grooming (Thu 24)."),
       h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sat 19 · tree and wreath · together"), h("div", { class: "list" }, deco),
       isMgr() ? h("button", { class: "btn quiet sm", style: "margin-top:16px", onclick: async () => { await store.writeSettings({ xmas: !xmasOn() }); refreshXmas(true); } }, xmasOn() ? "🎄 Christmas look is on · turn it off" : "🎄 Christmas look is off · turn it on") : null);
   }
@@ -2665,7 +2676,8 @@
   const savePomo = () => localStorage.setItem("vatra.pomo", JSON.stringify(S.pomo));
   const pomoPlan = (a) => Math.max(1, Math.round((a.minutes || 0) / 15));
   // every job has a 🍅 in its long-press sheet, short ones too (Mama, 16 Nov 14:47: "pomodoros on each task upon long press"); zones time one day, to-dos too
-  const hasPomoBase = (a) => !a.auto && !a.unassigned && a.kind !== "arrival" && a.kind !== "streak";
+  const FOCUS_ON = false; // 🍅 Focus switched off everywhere (Mama, 17 Dec 00:34: "we haven't been using" it). Set true to bring it back; old 🍅 minutes stay in the records.
+  const hasPomoBase = (a) => FOCUS_ON && !a.auto && !a.unassigned && a.kind !== "arrival" && a.kind !== "streak";
   const pomoOf = (a) => a.kind === "zone" && !a.carried ? { id: dayId(a), minutes: 10 } : a; // a zone's 🍅 is for today's tick
   const todoPomo = (x) => ({ id: x.id, minutes: 15 });
   function pomoTake(id) { const pm = S.pomo[id]; if (!pm) return null; const ms = pomoMs(pm); delete S.pomo[id]; savePomo(); return ms >= 60000 ? Math.min(240, Math.round(ms / 60000)) : null; }
@@ -2680,7 +2692,7 @@
   }
   function pomoCancel(a) { delete S.pomo[a.id]; savePomo(); render(); }
   const hasPomo = hasPomoBase;
-  function pomoEl(a) { const p = S.pomo[a.id]; const b = pomoBtn(a); return p ? h("span", { style: "display:inline-flex;gap:4px;align-items:center" }, b, h("button", { class: "btn quiet sm", title: "Cancel this 🍅, nothing is saved", onclick: (e) => { e.stopPropagation(); pomoCancel(a); } }, "✕")) : b; }
+  function pomoEl(a) { if (!FOCUS_ON) return null; const p = S.pomo[a.id]; const b = pomoBtn(a); return p ? h("span", { style: "display:inline-flex;gap:4px;align-items:center" }, b, h("button", { class: "btn quiet sm", title: "Cancel this 🍅, nothing is saved", onclick: (e) => { e.stopPropagation(); pomoCancel(a); } }, "✕")) : b; }
   function pomoBtn(a) { const p = S.pomo[a.id]; return h("button", { class: "btn ghost pomo" + (p ? (p.since ? " on" : " paused") : ""), "data-pomo": a.id, "data-plan": String(pomoPlan(a)), title: p ? "Tap to pause or resume" : "Optional focus timer, 15 min per 🍅", onclick: (e) => { e.stopPropagation(); pomoToggle(a); } }, pomoText(a.id, pomoPlan(a))); }
   setInterval(() => { let changed = false;
     for (const el of document.querySelectorAll("[data-pomo]")) { const id = el.dataset.pomo, p = S.pomo[id]; el.textContent = pomoText(id, +el.dataset.plan);
