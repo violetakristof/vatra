@@ -439,10 +439,35 @@
   @keyframes elfbell { from { transform:rotate(-18deg); } to { transform:rotate(18deg); } } @keyframes elfblink { 0%, 44%, 52%, 100% { transform:scaleY(1); } 48% { transform:scaleY(.1); } }
   @keyframes elfshadow { 0%, 100% { transform:scale(1); opacity:1; } 50% { transform:scale(.7); opacity:.5; } } @keyframes elfstar { 0% { transform:scale(0) rotate(0); opacity:0; } 50% { transform:scale(1.25) rotate(90deg); opacity:1; } 100% { transform:scale(0) rotate(180deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #xsnow, .xlights i, .elf *, .elf-hop { animation:none !important; } :root[data-xmas] #xsnow { display:none; } }
+  /* 🎅 Santa's list at log in */
+  .slbox { position:fixed; inset:0; z-index:9990; background:rgba(10,32,20,.62); display:flex; align-items:center; justify-content:center; padding:18px; animation:slfade .3s both; }
+  .slcard { position:relative; width:min(420px, 100%); background:#FFF8E7; color:#173D2A; border:3px solid #C9A227; border-radius:22px; padding:18px 18px 16px; box-shadow:0 18px 50px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:10px; animation:slpop .5s cubic-bezier(.2,1.5,.4,1) both; }
+  .slcard .btn { background:#173D2A; border-color:#173D2A; color:#FFF8E7; }
+  .slelf { position:absolute; right:-6px; top:-64px; width:92px; pointer-events:none; animation:slpeek .7s .35s cubic-bezier(.2,1.5,.4,1) both; } .slelf .elf-stars { display:none; }
+  .sltitle { font-size:22px; font-weight:800; letter-spacing:.01em; }
+  .slcols { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:0; border:2px solid #C9A227; border-radius:14px; overflow:hidden; min-height:104px; background:repeating-linear-gradient(#FFFDF7 0 25px, #E9DFC4 25px 26px); }
+  .slcol { padding:8px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; } .slcol + .slcol { border-left:2px dashed #C9A227; }
+  .slcol b { font-size:12px; letter-spacing:.14em; text-transform:uppercase; } .slcol.nice b { color:#1F6B42; } .slcol.naughty b { color:#B3261E; }
+  .slname { font-size:24px; font-weight:800; font-style:italic; min-height:30px; } .slcol.nice .slname { color:#1F6B42; } .slcol.naughty .slname { color:#B3261E; }
+  .slbox.nice .slcol.nice .slname, .slbox.red .slcol.naughty .slname { animation:slwrite 1.1s .6s steps(8) both; display:inline-block; overflow:hidden; white-space:nowrap; }
+  .slbox.open .slcol.naughty .slname { opacity:.45; animation:slblink 1.2s ease-in-out infinite; }
+  .slfloat { position:absolute; left:50%; top:52px; font-size:24px; font-weight:800; font-style:italic; color:#173D2A; background:#FFFDF7; padding:0 8px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.18); animation:slsway 2.6s ease-in-out infinite; }
+  .slpencil { position:absolute; font-size:26px; top:44px; }
+  .slbox.nice .slpencil { left:36%; animation:slscrib .5s ease-in-out .6s 3 alternate, slgo 1s 2.2s both; }
+  .slbox.open .slpencil { left:80%; top:30px; animation:slhover 1s ease-in-out infinite alternate; }
+  .slbox.red .slpencil { left:80%; animation:slscrib .5s ease-in-out .6s 3 alternate; }
+  .slmsg { margin:2px 0 0; font-size:18px; font-weight:700; line-height:1.3; } .slsub { margin:0; font-size:13px; font-weight:600; color:#5E6B5C; }
+  .slbox.red .slcard { border-color:#B3261E; } .slbox.red .slsub { color:#B3261E; }
+  @keyframes slfade { from { opacity:0; } to { opacity:1; } } @keyframes slpop { from { transform:scale(.6) translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes slpeek { from { transform:translateY(70px) rotate(12deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes slwrite { from { max-width:0; } to { max-width:12em; } } @keyframes slblink { 0%, 100% { opacity:.2; } 50% { opacity:.7; } }
+  @keyframes slsway { 0%, 100% { transform:translateX(-85%) rotate(-3deg); } 50% { transform:translateX(-15%) rotate(3deg); } }
+  @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
+  @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795438000"></script>
-<script src="./engine.js?v=1795438000"></script>
-<script>window.VATRA_BUILD="1795438000";</script>
+<script src="./rules.js?v=1795439000"></script>
+<script src="./engine.js?v=1795439000"></script>
+<script>window.VATRA_BUILD="1795439000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -633,7 +658,8 @@
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
     list.push(...out);
     // a mock job for Wed 16 only, so Mama can try the elf and the switch (Mama, 16 Dec 21:27). No minutes, not in pink; gone on Thu 17.
-    if (wk === XW1 && S.today === "2026-12-16") list.push(T(XW1, "test", { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet the elf", person: "Mama", date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
+    // one for each of us (Mama, 21:41)
+    if (wk === XW1 && S.today === "2026-12-16") for (const p of R.order) list.push(T(XW1, "test:" + p, { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet the elf", person: p, date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
     if (wk === XW2) {
       // --- one-day jobs ---
       const mon = "2026-12-21", eve = "2026-12-24";
@@ -673,6 +699,7 @@
     await ensureWeek(monday());
     loadPrev();
     render();
+    setTimeout(() => santaList(false), 3000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => santaList(false), 1200); }); // 🎅 Santa's list at "log in"
     { let idle = Date.now(); const touch = () => { idle = Date.now(); }; for (const ev of ["pointerdown", "keydown", "touchstart"]) document.addEventListener(ev, touch, { passive: true });
       setInterval(() => { if (isBoard() && (S.tab !== "tonight" || S.vday || S.xonly) && Date.now() - idle > 120000 && !$("#sheetbg").classList.contains("on")) { S.tab = "tonight"; S.vday = null; S.xonly = false; render(); } }, 15000); }
     // 🎄 a light snowfall and a string of lights, drawn once, shown only while the Christmas look is on
@@ -1890,7 +1917,7 @@
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
   const xmasOn = () => (S.settings || {}).xmas !== false;
   const XDAYS = [
-    ["2026-12-16", "Test evening: Mama has a test job to meet the elf. The plan starts tomorrow."],
+    ["2026-12-16", "Test evening: everyone has a test job to meet the elf. The plan starts tomorrow."],
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Opens today. Maya: kitchen (Tata can assist). Corvin: bathroom + closet (Sofia can assist). Afternoon: the tree and the wreath."],
@@ -2015,14 +2042,90 @@
 </g>
 <g class="elf-stars" fill="#E8B923"><path class="s1" d="M30 60 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M196 150 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M24 170 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M200 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
 </svg>`;
-  const ELF_CHEERS = ["Bravo, {n}!", "Santa saw that, {n}!", "One more for the nice list, {n}!", "Ho ho wow, {n}!", "{n}, that sparkles!"];
+  // The elf never says the same thing twice in a row: each pool is dealt like a deck and reshuffled only when it runs out (Mama, 16 Dec 21:40: "smth witty different every time")
+  const ELF_CHEERS = [
+    "Bravo, {n}! Santa just dropped his cookie.",
+    "{n}, the reindeer are talking about you. Nice things.",
+    "One more for the nice list, {n}. I used the good pen.",
+    "Ho ho WOW, {n}. Even Rudolph blinked.",
+    "{n}, that sparkled so hard I need sunglasses.",
+    "Filed under N for Nice, {n}. And N for 'Not bad at all'.",
+    "{n}, I told Santa. He said 'who?' and then 'OH. Wow.'",
+    "That's elf-level work, {n}. We are hiring, by the way.",
+    "{n}! The North Pole just did a tiny wave for you.",
+    "Clean enough for a reindeer to eat off, {n}. Don't let them.",
+    "{n}, your name on the nice list just got underlined. Twice.",
+    "I checked it twice, {n}. Still done. Incredible.",
+    "Mrs. Claus wants your secret, {n}.",
+    "{n}, that was faster than Santa down a chimney.",
+    "Jingle all the way, {n}. That one is DONE.",
+    "The naughty list just lost your address, {n}.",
+    "{n}, I'd give you a medal but I only have candy canes.",
+    "Somewhere, a snowman is clapping for you, {n}. Carefully.",
+    "{n}: one job down, one elf impressed.",
+    "Santa's GPS just added an extra stop at your room, {n}.",
+    "That's the spirit, {n}! The Christmas one. The good one.",
+    "{n}, even the dust bunnies are packing their bags.",
+    "Ding! That's the sound of your halo, {n}.",
+    "I've seen workshops less organized than you, {n}.",
+    "{n}, the cookies are proud of you. Yes, cookies have feelings.",
+    "Snow way you did that so well, {n}!",
+    "Sleigh. Absolutely sleigh, {n}.",
+    "{n}, you just out-elfed an elf. I'm not jealous. Much.",
+    "Level up, {n}! Next rank: Head Reindeer Wrangler.",
+    "{n}, Santa moved you one line higher. There is glitter on it.",
+    "That job never saw you coming, {n}.",
+    "Yule be glad you did that, {n}.",
+    "{n}, the tree is going to look at this house and blush.",
+    "North Pole weather report: 100% chance of {n} being awesome.",
+    "I rang my bell for you, {n}. It's a small bell. Big feelings.",
+    "{n}, this is what the nice list was invented for.",
+    "Tinsel-tastic, {n}!",
+    "Hot chocolate has been earned, {n}. I don't make the rules. Okay, I do.",
+    "{n}, I'm writing this down. In gold. With the fancy quill.",
+    "Fa-la-la-la-finished, {n}!",
+  ];
+  function elfPick(pool, lines) { let deck = []; try { deck = JSON.parse(localStorage.getItem("vatra.elf." + pool) || "[]"); } catch (e) {}
+    if (!Array.isArray(deck) || !deck.length || deck.some(i => !(i >= 0 && i < lines.length))) { deck = lines.map((_, i) => i); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; } }
+    const k = deck.pop(); try { localStorage.setItem("vatra.elf." + pool, JSON.stringify(deck)); } catch (e) {} return lines[k]; }
   function elfCheer(person, label) {
     if (!xmasOn()) return; const old = document.getElementById("elfbox"); if (old) old.remove();
-    const n = (R.people[person] || { label: "" }).label, line = ELF_CHEERS[Math.floor(Math.random() * ELF_CHEERS.length)].replace("{n}", n).replace(", !", "!");
+    const n = (R.people[person] || { label: "" }).label, line = elfPick("cheer", ELF_CHEERS).replace(/\{n\}/g, n);
     const box = h("div", { id: "elfbox", class: "elfbox", onclick: () => box.remove() }, h("div", { class: "elfsay" }, h("b", {}, line), h("span", {}, "✓ " + label)));
     const art = h("div", { class: "elfart" }); art.innerHTML = ELF_SVG; box.appendChild(art);
     const snow = h("div", { class: "confetti snow" }); for (let i = 0; i < 46; i++) snow.appendChild(h("i", { style: "left:" + (Math.random() * 100) + "vw;background:" + ["#FFFFFF", "#EAF4FB", "#F3E3A1", "#F6B9B4"][i % 4] + ";animation-delay:" + (Math.random() * 0.9).toFixed(2) + "s" }));
     document.body.appendChild(snow); document.body.appendChild(box); setTimeout(() => { box.classList.add("bye"); }, 3300); setTimeout(() => { box.remove(); snow.remove(); }, 4000);
+  }
+  // ---------- 🎅 Santa's list at "log in" (Mama, 16 Dec 21:40: "animations when each person logs in to remind them of the naughty list if they don't do their jobs") ----------
+  // Shown when a person's phone opens Vatra (at most once every 2 hours) and every time someone picks their name. Never on the Board.
+  // nice = nothing open today and no reds · open = jobs still open today · red = something already red
+  const SL_NICE = ["{n}: firmly on the NICE list. The ink is dry.", "Nothing open, {n}. Santa nodded. That's huge for him.", "{n}, the naughty list checked. You're not on it. It was sad.", "All clear, {n}. I polished your name on the nice side.", "{n}, nice list, top half. That's the half with the cookies.", "Nice list: {n}. Underlined, with a little star."];
+  const SL_OPEN = ["{n}, your name is floating between the two lists. Awkward.", "The pencil is hovering, {n}. It gets twitchy after dark.", "{n}, Santa asked me 'well?' and I said 'give them till midnight'.", "Not on the naughty list yet, {n}. 'Yet' is doing a lot of work.", "{n}, the nice list has a seat saved for you. It expires tonight.", "I'm stalling Santa for you, {n}. I can juggle for about four hours.", "{n}, one elf believes in you. It's me. Don't make it weird.", "The naughty list sent you a friend request, {n}. Decline it. With jobs."];
+  const SL_RED = ["{n}... the naughty list has your first letter. In pencil. Pencil can be erased.", "Santa raised ONE eyebrow, {n}. You do not want the second one.", "{n}, I'm holding the eraser. Give me a reason to use it.", "A lump of coal just asked for your address, {n}. I said 'not yet'.", "{n}, the red ones are waving at you. They are not friendly waves.", "The reindeer voted, {n}. It was close. Fix the reds and I'll ask for a recount."];
+  function santaList(force) {
+    if (!xmasOn() || !S.me || isBoard() || !R.people[S.me] || !S.week || document.getElementById("slbox")) return;
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem("vatra.slist") || "{}"); } catch (e) {}
+    if (!force && seen[S.me] && Date.now() - seen[S.me] < 2 * 3600000) return;
+    if ($("#sheetbg").classList.contains("on")) return;
+    seen[S.me] = Date.now(); try { localStorage.setItem("vatra.slist", JSON.stringify(seen)); } catch (e) {}
+    const me = S.me, n = plabel(me);
+    const open = nightTiles(S.today).filter(t => t.p === me && !doneAtMs(t.id)).length + xJobsOn(S.today).filter(a => a.span && a.due !== S.today && (effPerson(a) === me) && !S.done[a.id] && !S.done[a.id + ":skip"] && state(a) !== "future").length;
+    const reds = overdueList().filter(o => o.person === me).length;
+    const tier = reds ? "red" : open ? "open" : "nice";
+    const line = elfPick("sl" + tier, tier === "red" ? SL_RED : tier === "open" ? SL_OPEN : SL_NICE).replace(/\{n\}/g, n);
+    const sub = tier === "nice" ? "Nothing open today. Keep it that way." : [open ? open + (open === 1 ? " job" : " jobs") + " still open today" : null, reds ? reds + " red" : null].filter(Boolean).join(" · ") + (tier === "red" ? " · it can still be erased" : " · done before midnight = nice list");
+    const close = () => { const b = document.getElementById("slbox"); if (b) b.remove(); };
+    const art = h("div", { class: "slelf" }); art.innerHTML = ELF_SVG;
+    const box = h("div", { id: "slbox", class: "slbox " + tier, onclick: (e) => { if (e.target.id === "slbox") close(); } },
+      h("div", { class: "slcard" }, art,
+        h("div", { class: "sltitle" }, "🎅 Santa's list"),
+        h("div", { class: "slcols" },
+          h("div", { class: "slcol nice" }, h("b", {}, "Nice"), h("span", { class: "slname" }, tier === "nice" ? "★ " + n : "")),
+          h("div", { class: "slcol naughty" }, h("b", {}, "Naughty"), h("span", { class: "slname" }, tier === "red" ? n.slice(0, 1) + "…" : tier === "open" ? "?" : "")),
+          tier === "open" ? h("span", { class: "slfloat" }, n) : null, h("span", { class: "slpencil" }, "✏️")),
+        h("p", { class: "slmsg" }, line), h("p", { class: "slsub" }, sub),
+        h("button", { class: "btn", onclick: () => { close(); if (tier !== "nice") { S.tab = "mine"; S.vday = null; render(); } } }, tier === "nice" ? "Ho ho, thanks" : "Show me my jobs")));
+    document.body.appendChild(box); if (tier === "nice") setTimeout(close, 7000);
   }
   // days until Christmas Eve, for the banner
   const xSleeps = () => { const n = Math.round((E.parse("2026-12-24") - E.parse(S.today)) / 864e5); return n > 1 ? n + " sleeps to Christmas Eve" : n === 1 ? "1 sleep to Christmas Eve" : n === 0 ? "It's Christmas Eve!" : ""; };
@@ -2363,7 +2466,7 @@
   function whoScreen() {
     return h("div", { class: "center" }, h("div", { class: "who" },
       h("h2", {}, "Vatra"), h("p", { class: "note" }, "Who is this device?"),
-      h("div", { class: "pick big" }, R.order.map(p => h("button", { onclick: () => { S.me = p; localStorage.setItem("vatra.me", p); S.tab = "mine"; render(); } }, R.people[p].label))),
+      h("div", { class: "pick big" }, R.order.map(p => h("button", { onclick: () => { S.me = p; localStorage.setItem("vatra.me", p); S.tab = "mine"; render(); setTimeout(() => santaList(true), 700); } }, R.people[p].label))),
       h("div", { class: "pick big" }, h("button", { onclick: () => { S.me = "Board"; localStorage.setItem("vatra.me", "Board"); S.tab = "tonight"; render(); } }, "Kitchen board")),
       h("p", { class: "note" }, "Phones and computers: pick the owner. The kitchen tablet: pick Kitchen board.")));
   }
