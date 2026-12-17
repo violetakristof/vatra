@@ -428,7 +428,7 @@
   .elf-arm.r { transform-origin:144px 164px; animation:elfwave .42s ease-in-out .4s 7 alternate; }
   .elf-arm.l { transform-origin:78px 164px; animation:elfwave2 .62s ease-in-out .5s 4 alternate; }
   .elf-leg.l { transform-origin:94px 208px; animation:elfkick .62s ease-in-out .5s 4; } .elf-leg.r { transform-origin:126px 208px; animation:elfkick .62s ease-in-out .81s 4; }
-  .elf-head { transform-origin:110px 150px; animation:elftilt 1.24s ease-in-out .5s 2; } .elf-bell { transform-origin:181px 60px; animation:elfbell .3s ease-in-out .4s 10 alternate; }
+  .elf-head { transform-origin:110px 150px; animation:elftilt 1.24s ease-in-out .5s 2; } .elf-bell { transform-box:fill-box; transform-origin:50% 0; animation:elfbell .3s ease-in-out .4s 10 alternate; }
   .elf-eyes { transform-origin:110px 113px; animation:elfblink 2.6s .9s 1; } .elf-shadow { transform-origin:110px 276px; animation:elfshadow .62s ease-in-out .5s 4; }
   .elf-stars path { transform-box:fill-box; transform-origin:center; animation:elfstar 1s ease-in-out .5s 3 both; } .elf-stars .s2 { animation-delay:.7s; } .elf-stars .s3 { animation-delay:.9s; } .elf-stars .s4 { animation-delay:1.1s; }
   @keyframes elfin { from { transform:translate(-50%, 110%); } to { transform:translate(-50%, 0); } } @keyframes elfout { to { transform:translate(-50%, 115%); } }
@@ -465,9 +465,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795439000"></script>
-<script src="./engine.js?v=1795439000"></script>
-<script>window.VATRA_BUILD="1795439000";</script>
+<script src="./rules.js?v=1795440000"></script>
+<script src="./engine.js?v=1795440000"></script>
+<script>window.VATRA_BUILD="1795440000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -659,7 +659,7 @@
     list.push(...out);
     // a mock job for Wed 16 only, so Mama can try the elf and the switch (Mama, 16 Dec 21:27). No minutes, not in pink; gone on Thu 17.
     // one for each of us (Mama, 21:41)
-    if (wk === XW1 && S.today === "2026-12-16") for (const p of R.order) list.push(T(XW1, "test:" + p, { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet the elf", person: p, date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
+    if (wk === XW1 && S.today === "2026-12-16") for (const p of R.order) list.push(T(XW1, "test:" + p, { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet your character", person: p, date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
     if (wk === XW2) {
       // --- one-day jobs ---
       const mon = "2026-12-21", eve = "2026-12-24";
@@ -1917,7 +1917,7 @@
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
   const xmasOn = () => (S.settings || {}).xmas !== false;
   const XDAYS = [
-    ["2026-12-16", "Test evening: everyone has a test job to meet the elf. The plan starts tomorrow."],
+    ["2026-12-16", "Test evening: everyone has a test job to meet their character. The plan starts tomorrow."],
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Opens today. Maya: kitchen (Tata can assist). Corvin: bathroom + closet (Sofia can assist). Afternoon: the tree and the wreath."],
@@ -2042,57 +2042,163 @@
 </g>
 <g class="elf-stars" fill="#E8B923"><path class="s1" d="M30 60 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M196 150 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M24 170 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M200 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
 </svg>`;
-  // The elf never says the same thing twice in a row: each pool is dealt like a deck and reshuffled only when it runs out (Mama, 16 Dec 21:40: "smth witty different every time")
-  const ELF_CHEERS = [
-    "Bravo, {n}! Santa just dropped his cookie.",
+  // One character per person (Mama, 16 Dec 21:51): Maya the elf, Tata Santa, Mama Mrs. Claus, Corvin the snowman, Sofia the reindeer.
+  // All five are our own drawings (SVG below). Sofia's reindeer is our own design, with lights in the antlers, not the famous red-nosed one.
+  const SANTA_SVG = `<svg class="elf" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g class="elf-hop">
+ <ellipse cx="110" cy="276" rx="56" ry="7" fill="rgba(0,0,0,.18)" class="elf-shadow"/>
+ <g class="elf-leg l"><rect x="80" y="212" width="24" height="36" rx="8" fill="#C62F27"/><path d="M76 246 h30 v20 h-36 q-9 0 -9 -8 q0 -9 15 -12z" fill="#22201E"/><rect x="76" y="240" width="30" height="9" rx="4.5" fill="#fff"/></g>
+ <g class="elf-leg r"><rect x="116" y="212" width="24" height="36" rx="8" fill="#C62F27"/><path d="M144 246 h-30 v20 h36 q9 0 9 -8 q0 -9 -15 -12z" fill="#22201E"/><rect x="114" y="240" width="30" height="9" rx="4.5" fill="#fff"/></g>
+ <g class="elf-arm l"><path d="M72 162 q-26 14 -24 38" fill="none" stroke="#C62F27" stroke-width="21" stroke-linecap="round"/><circle cx="47" cy="211" r="11" fill="#22201E"/><rect x="35" y="194" width="25" height="11" rx="5.5" fill="#fff" transform="rotate(-8 47 200)"/></g>
+ <path d="M64 158 q46 -24 92 0 q18 36 6 68 q-52 18 -104 0 q-12 -32 6 -68z" fill="#C62F27"/>
+ <rect x="102" y="150" width="16" height="78" fill="#fff"/>
+ <path d="M58 214 q52 20 104 0 l2 14 q-54 20 -108 0z" fill="#fff"/>
+ <rect x="58" y="186" width="104" height="14" fill="#22201E"/><rect x="98" y="182" width="24" height="22" rx="3" fill="#E8B923"/><rect x="104" y="188" width="12" height="10" rx="1.5" fill="#22201E"/>
+ <g class="elf-arm r"><path d="M148 162 q26 -10 32 -40" fill="none" stroke="#C62F27" stroke-width="21" stroke-linecap="round"/><circle cx="182" cy="110" r="11" fill="#22201E"/><rect x="168" y="114" width="25" height="11" rx="5.5" fill="#fff" transform="rotate(-12 180 120)"/></g>
+ <g class="elf-head">
+  <circle cx="110" cy="112" r="40" fill="#F8CFA8"/>
+  <path d="M68 106 q-8 54 42 70 q50 -16 42 -70 q-8 20 -42 20 q-34 0 -42 -20z" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/>
+  <circle cx="84" cy="118" r="8" fill="#F59A8B" opacity=".75"/><circle cx="136" cy="118" r="8" fill="#F59A8B" opacity=".75"/>
+  <g class="elf-eyes"><ellipse cx="95" cy="108" rx="5.5" ry="7.5" fill="#2A1B12"/><ellipse cx="125" cy="108" rx="5.5" ry="7.5" fill="#2A1B12"/><circle cx="97" cy="105" r="2.2" fill="#fff"/><circle cx="127" cy="105" r="2.2" fill="#fff"/></g>
+  <path d="M85 96 q9 -7 18 -2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M117 94 q9 -5 18 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="110" cy="140" rx="6" ry="4" fill="#8A2A1E"/>
+  <path d="M110 128 q-14 -10 -30 2 q14 12 30 3 q16 9 30 -3 q-16 -12 -30 -2z" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/>
+  <circle cx="110" cy="121" r="6.5" fill="#F0A088"/>
+  <g class="elf-hat"><path d="M70 96 C 72 52, 110 28, 148 42 C 168 50, 180 66, 182 86 C 172 72, 158 70, 152 80 L 152 98 Z" fill="#C62F27"/>
+   <path d="M60 90 q50 -22 100 0 v15 q-50 -22 -100 0z" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/>
+   <g class="elf-bell"><circle cx="182" cy="90" r="11" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/></g></g>
+ </g>
+</g>
+<g class="elf-stars" fill="#E8B923"><path class="s1" d="M30 60 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M196 160 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M24 170 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M200 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
+</svg>`;
+  const MRS_SVG = `<svg class="elf" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g class="elf-hop">
+ <ellipse cx="110" cy="276" rx="58" ry="7" fill="rgba(0,0,0,.18)" class="elf-shadow"/>
+ <g class="elf-leg l"><rect x="88" y="226" width="14" height="26" rx="6" fill="#FFF8E7"/><path d="M84 250 h20 v14 h-26 q-8 0 -7 -7 q1 -6 13 -7z" fill="#22201E"/></g>
+ <g class="elf-leg r"><rect x="118" y="226" width="14" height="26" rx="6" fill="#FFF8E7"/><path d="M136 250 h-20 v14 h26 q8 0 7 -7 q-1 -6 -13 -7z" fill="#22201E"/></g>
+ <g class="elf-arm l"><path d="M76 164 q-22 14 -22 36" fill="none" stroke="#C62F27" stroke-width="18" stroke-linecap="round"/><circle cx="54" cy="210" r="9" fill="#F8CFA8"/><rect x="42" y="195" width="24" height="10" rx="5" fill="#fff"/></g>
+ <path d="M74 154 q36 -14 72 0 l26 76 q-62 20 -124 0z" fill="#C62F27"/>
+ <path d="M46 222 q64 22 128 0 l3 12 q-67 22 -134 0z" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/>
+ <path d="M90 170 h40 l10 54 q-30 9 -60 0z" fill="#FFF8E7" stroke="#E2D6B8" stroke-width="1.5"/>
+ <path d="M100 196 q-9 -8 -2 -13 q8 2 6 12z" fill="#1F8A4C"/><path d="M120 196 q9 -8 2 -13 q-8 2 -6 12z" fill="#1F8A4C"/><circle cx="110" cy="197" r="4" fill="#C62F27"/><circle cx="105" cy="201" r="3.2" fill="#C62F27"/><circle cx="115" cy="201" r="3.2" fill="#C62F27"/>
+ <g class="elf-arm r"><path d="M144 164 q24 -10 30 -40" fill="none" stroke="#C62F27" stroke-width="18" stroke-linecap="round"/><circle cx="176" cy="113" r="9" fill="#F8CFA8"/><rect x="162" y="117" width="24" height="10" rx="5" fill="#fff" transform="rotate(-12 174 122)"/></g>
+ <path d="M72 150 q38 16 76 0 l2 12 q-40 16 -80 0z" fill="#fff" stroke="#E4E4E4" stroke-width="1.5"/>
+ <g class="elf-head">
+  <g class="elf-hat"><circle cx="110" cy="56" r="20" fill="#F4F4F4" stroke="#DADADA" stroke-width="1.5"/><path d="M100 52 q10 -8 20 0" fill="none" stroke="#DADADA" stroke-width="2"/>
+   <g class="elf-bell"><path d="M122 46 q12 -12 20 -4 q-6 10 -20 4z" fill="#1F8A4C"/><path d="M122 46 q-2 -16 10 -18 q6 10 -10 18z" fill="#22995A"/><circle cx="122" cy="47" r="4" fill="#C62F27"/><circle cx="128" cy="51" r="3.4" fill="#C62F27"/></g></g>
+  <path d="M66 118 q-8 -56 44 -58 q52 2 44 58 q-4 12 -10 14 q6 -44 -34 -44 q-40 0 -34 44 q-6 -2 -10 -14z" fill="#F4F4F4" stroke="#DADADA" stroke-width="1.5"/>
+  <circle cx="110" cy="114" r="38" fill="#F8CFA8"/>
+  <path d="M74 104 q8 -30 36 -30 q28 0 36 30 q-14 -16 -36 -16 q-22 0 -36 16z" fill="#F4F4F4" stroke="#DADADA" stroke-width="1.5"/>
+  <circle cx="84" cy="130" r="8.5" fill="#F59A8B" opacity=".75"/><circle cx="136" cy="130" r="8.5" fill="#F59A8B" opacity=".75"/>
+  <g class="elf-eyes"><ellipse cx="95" cy="114" rx="5" ry="7" fill="#2A1B12"/><ellipse cx="125" cy="114" rx="5" ry="7" fill="#2A1B12"/><circle cx="96.8" cy="111" r="2" fill="#fff"/><circle cx="126.8" cy="111" r="2" fill="#fff"/></g>
+  <circle cx="95" cy="114" r="12.5" fill="rgba(255,255,255,.25)" stroke="#C9A227" stroke-width="2.6"/><circle cx="125" cy="114" r="12.5" fill="rgba(255,255,255,.25)" stroke="#C9A227" stroke-width="2.6"/><path d="M107.5 113 q2.5 -3 5 0" fill="none" stroke="#C9A227" stroke-width="2.6"/><path d="M82.5 112 l-10 -3 M137.5 112 l10 -3" stroke="#C9A227" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="110" cy="126" r="4" fill="#EBA27C"/>
+  <path d="M97 135 q13 13 26 0 q-13 5 -26 0z" fill="#B23A2E"/>
+ </g>
+</g>
+<g class="elf-stars" fill="#E8B923"><path class="s1" d="M30 60 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M198 170 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M22 180 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M200 40 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
+</svg>`;
+  const SNOWMAN_SVG = `<svg class="elf" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g class="elf-hop">
+ <ellipse cx="110" cy="276" rx="60" ry="7" fill="rgba(0,0,0,.18)" class="elf-shadow"/>
+ <g class="elf-arm l"><path d="M80 160 l-38 -14 M56 151 l-12 -12 M52 150 l-14 6" fill="none" stroke="#7A4A22" stroke-width="5.5" stroke-linecap="round"/></g>
+ <circle cx="110" cy="224" r="50" fill="#fff" stroke="#C5D6E2" stroke-width="2.5"/>
+ <circle cx="110" cy="164" r="37" fill="#fff" stroke="#C5D6E2" stroke-width="2.5"/>
+ <circle cx="110" cy="158" r="5" fill="#2A2A2A"/><circle cx="110" cy="176" r="5" fill="#2A2A2A"/><circle cx="110" cy="206" r="5.5" fill="#2A2A2A"/>
+ <path d="M70 232 q10 26 40 30" fill="none" stroke="#E4EEF4" stroke-width="5" stroke-linecap="round"/>
+ <g class="elf-arm r"><path d="M140 160 l36 -36 M164 136 l14 -2 M168 132 l0 -15" fill="none" stroke="#7A4A22" stroke-width="5.5" stroke-linecap="round"/></g>
+ <g class="elf-head">
+  <circle cx="110" cy="104" r="34" fill="#fff" stroke="#C5D6E2" stroke-width="2.5"/>
+  <path d="M130 134 l14 36 l-17 5 l-9 -36z" fill="#3FA0E0"/><path d="M137 152 l-17 5 M141 163 l-17 5" stroke="#fff" stroke-width="4"/>
+  <path d="M76 124 q34 20 68 0 l3 13 q-37 20 -74 0z" fill="#3FA0E0"/><path d="M88 131 l-3 13 M104 136 l-1 13 M120 135 l2 13 M134 130 l4 12" stroke="#fff" stroke-width="4"/>
+  <circle cx="86" cy="112" r="7" fill="#F8B4A8" opacity=".7"/><circle cx="134" cy="112" r="7" fill="#F8B4A8" opacity=".7"/>
+  <g class="elf-eyes"><circle cx="97" cy="97" r="5.5" fill="#2A2A2A"/><circle cx="123" cy="97" r="5.5" fill="#2A2A2A"/><circle cx="98.8" cy="95" r="1.9" fill="#fff"/><circle cx="124.8" cy="95" r="1.9" fill="#fff"/></g>
+  <circle cx="92" cy="116" r="2.6" fill="#2A2A2A"/><circle cx="100" cy="121" r="2.6" fill="#2A2A2A"/><circle cx="110" cy="123" r="2.6" fill="#2A2A2A"/><circle cx="120" cy="121" r="2.6" fill="#2A2A2A"/><circle cx="128" cy="116" r="2.6" fill="#2A2A2A"/>
+  <path d="M108 102 l34 7 l-34 7 q-5 -7 0 -14z" fill="#F08A24"/><path d="M118 105 v8 M126 106.5 v5" stroke="#D06F12" stroke-width="1.5"/>
+  <g class="elf-hat"><path d="M76 82 q0 -42 34 -42 q34 0 34 42z" fill="#3FA0E0"/><path d="M84 62 q26 -12 52 0 M80 72 q30 -12 60 0" fill="none" stroke="#fff" stroke-width="3.5" opacity=".8"/>
+   <rect x="70" y="74" width="80" height="14" rx="7" fill="#fff" stroke="#C5D6E2" stroke-width="2"/>
+   <g class="elf-bell"><circle cx="110" cy="38" r="11" fill="#fff" stroke="#C5D6E2" stroke-width="2"/></g></g>
+ </g>
+</g>
+<g class="elf-stars" fill="#E8B923"><path class="s1" d="M26 70 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#8CC7F0"/><path class="s2" d="M198 180 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M22 200 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#fff"/><path class="s4" d="M200 60 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#8CC7F0"/></g>
+</svg>`;
+  const REINDEER_SVG = `<svg class="elf" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g class="elf-hop">
+ <ellipse cx="110" cy="276" rx="52" ry="7" fill="rgba(0,0,0,.18)" class="elf-shadow"/>
+ <g class="elf-leg l"><rect x="84" y="214" width="19" height="42" rx="8" fill="#9C6636"/><rect x="82" y="250" width="23" height="15" rx="6" fill="#3B2A1A"/></g>
+ <g class="elf-leg r"><rect x="117" y="214" width="19" height="42" rx="8" fill="#9C6636"/><rect x="115" y="250" width="23" height="15" rx="6" fill="#3B2A1A"/></g>
+ <g class="elf-arm l"><path d="M78 168 q-22 12 -22 34" fill="none" stroke="#9C6636" stroke-width="17" stroke-linecap="round"/><ellipse cx="56" cy="207" rx="10" ry="9" fill="#3B2A1A"/></g>
+ <ellipse cx="110" cy="190" rx="42" ry="44" fill="#A8703E"/><ellipse cx="110" cy="198" rx="25" ry="29" fill="#EBCFA8"/>
+ <g class="elf-arm r"><path d="M142 168 q24 -10 32 -42" fill="none" stroke="#9C6636" stroke-width="17" stroke-linecap="round"/><ellipse cx="175" cy="120" rx="10" ry="9" fill="#3B2A1A"/></g>
+ <g class="elf-head">
+  <g class="elf-hat" fill="none" stroke="#D9B98A" stroke-width="8" stroke-linecap="round"><path d="M92 80 q-6 -26 -26 -38"/><path d="M82 60 q-14 2 -24 -8"/><path d="M74 48 q0 -12 -6 -22"/><path d="M128 80 q6 -26 26 -38"/><path d="M138 60 q14 2 24 -8"/><path d="M146 48 q0 -12 6 -22"/>
+   <path d="M58 52 q12 10 16 -4 q4 -14 -6 -22 M162 52 q-12 10 -16 -4 q-4 -14 6 -22 M74 48 q36 -22 72 0" stroke="#2A5A3A" stroke-width="1.6"/></g>
+  <circle cx="58" cy="54" r="5" fill="#E0453B"/><circle cx="68" cy="28" r="5" fill="#E8B923"/><circle cx="78" cy="42" r="5" fill="#4AA3E8"/><circle cx="162" cy="54" r="5" fill="#35B36B"/><circle cx="152" cy="28" r="5" fill="#E0453B"/><circle cx="142" cy="42" r="5" fill="#E8B923"/><circle cx="110" cy="33" r="5" fill="#35B36B"/><circle cx="94" cy="38" r="4.5" fill="#E0453B"/><circle cx="126" cy="38" r="4.5" fill="#4AA3E8"/>
+  <path d="M76 100 q-30 -2 -38 -20 q26 -8 42 8z" fill="#A8703E"/><path d="M72 97 q-18 -2 -24 -12 q16 -4 26 6z" fill="#EBCFA8"/>
+  <path d="M144 100 q30 -2 38 -20 q-26 -8 -42 8z" fill="#A8703E"/><path d="M148 97 q18 -2 24 -12 q-16 -4 -26 6z" fill="#EBCFA8"/>
+  <ellipse cx="110" cy="110" rx="39" ry="37" fill="#A8703E"/>
+  <path d="M100 76 q10 -12 20 0 q-10 6 -20 0z" fill="#8A5A2C"/>
+  <ellipse cx="110" cy="130" rx="25" ry="18" fill="#EBCFA8"/>
+  <circle cx="82" cy="122" r="8" fill="#F59A8B" opacity=".6"/><circle cx="138" cy="122" r="8" fill="#F59A8B" opacity=".6"/>
+  <g class="elf-eyes"><ellipse cx="94" cy="104" rx="6.5" ry="9" fill="#2A1B12"/><ellipse cx="126" cy="104" rx="6.5" ry="9" fill="#2A1B12"/><circle cx="96.4" cy="100" r="2.7" fill="#fff"/><circle cx="128.4" cy="100" r="2.7" fill="#fff"/></g>
+  <ellipse cx="110" cy="122" rx="9.5" ry="7" fill="#3B2A1A"/><ellipse cx="107" cy="120" rx="3" ry="1.8" fill="#fff" opacity=".5"/>
+  <path d="M110 129 v5 M98 135 q12 10 24 0" fill="none" stroke="#6B4423" stroke-width="2.8" stroke-linecap="round"/>
+ </g>
+ <path d="M80 146 q30 16 60 0 l3 13 q-33 16 -66 0z" fill="#E0B02A"/><path d="M92 152 l-2 13 M110 156 v13 M128 152 l2 13" stroke="#C62F27" stroke-width="4"/>
+ <path d="M86 158 l-8 34 l15 3 l6 -33z" fill="#E0B02A"/><path d="M82 175 l15 3" stroke="#C62F27" stroke-width="4"/>
+ <g class="elf-bell"><circle cx="118" cy="168" r="7" fill="#F3D25A" stroke="#B88A12" stroke-width="1.5"/><circle cx="118" cy="170.5" r="1.8" fill="#7A5A0C"/></g>
+</g>
+<g class="elf-stars" fill="#E8B923"><path class="s1" d="M24 100 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="s2" d="M198 170 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path class="s3" d="M22 190 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#C62F27"/><path class="s4" d="M204 86 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#fff"/></g>
+</svg>`;
+  const XCHAR = { Maya: "elf", Tata: "santa", Mama: "mrs", Corvin: "snowman", Sofia: "reindeer" };
+  const XCHAR_SVG = { elf: ELF_SVG, santa: SANTA_SVG, mrs: MRS_SVG, snowman: SNOWMAN_SVG, reindeer: REINDEER_SVG };
+  const charOf = (p) => XCHAR[p] || "elf";
+  // Never the same line twice in a row: each character's lines are dealt like a deck and reshuffled only when it runs out (Mama, 21:40)
+  const CHEER_ALL = [
     "{n}, the reindeer are talking about you. Nice things.",
-    "One more for the nice list, {n}. I used the good pen.",
-    "Ho ho WOW, {n}. Even Rudolph blinked.",
+    "Ho ho WOW, {n}. Even the reindeer blinked.",
     "{n}, that sparkled so hard I need sunglasses.",
     "Filed under N for Nice, {n}. And N for 'Not bad at all'.",
-    "{n}, I told Santa. He said 'who?' and then 'OH. Wow.'",
-    "That's elf-level work, {n}. We are hiring, by the way.",
     "{n}! The North Pole just did a tiny wave for you.",
     "Clean enough for a reindeer to eat off, {n}. Don't let them.",
     "{n}, your name on the nice list just got underlined. Twice.",
     "I checked it twice, {n}. Still done. Incredible.",
-    "Mrs. Claus wants your secret, {n}.",
-    "{n}, that was faster than Santa down a chimney.",
     "Jingle all the way, {n}. That one is DONE.",
     "The naughty list just lost your address, {n}.",
     "{n}, I'd give you a medal but I only have candy canes.",
-    "Somewhere, a snowman is clapping for you, {n}. Carefully.",
-    "{n}: one job down, one elf impressed.",
-    "Santa's GPS just added an extra stop at your room, {n}.",
     "That's the spirit, {n}! The Christmas one. The good one.",
     "{n}, even the dust bunnies are packing their bags.",
     "Ding! That's the sound of your halo, {n}.",
-    "I've seen workshops less organized than you, {n}.",
     "{n}, the cookies are proud of you. Yes, cookies have feelings.",
     "Snow way you did that so well, {n}!",
     "Sleigh. Absolutely sleigh, {n}.",
-    "{n}, you just out-elfed an elf. I'm not jealous. Much.",
-    "Level up, {n}! Next rank: Head Reindeer Wrangler.",
-    "{n}, Santa moved you one line higher. There is glitter on it.",
     "That job never saw you coming, {n}.",
     "Yule be glad you did that, {n}.",
     "{n}, the tree is going to look at this house and blush.",
     "North Pole weather report: 100% chance of {n} being awesome.",
-    "I rang my bell for you, {n}. It's a small bell. Big feelings.",
     "{n}, this is what the nice list was invented for.",
     "Tinsel-tastic, {n}!",
-    "Hot chocolate has been earned, {n}. I don't make the rules. Okay, I do.",
-    "{n}, I'm writing this down. In gold. With the fancy quill.",
     "Fa-la-la-la-finished, {n}!",
+    "Level up, {n}! Next rank: Head Reindeer Wrangler.",
+    "{n}, I'm writing this down. In gold. With the fancy quill.",
+    "Hot chocolate has been earned, {n}. I don't make the rules. Okay, I do.",
   ];
+  const CHEER_BY = {
+    elf: ["Bravo, {n}! Santa just dropped his cookie.", "One more for the nice list, {n}. I used the good pen.", "{n}, I told Santa. He said 'who?' and then 'OH. Wow.'", "That's elf-level work, {n}. We are hiring, by the way.", "Mrs. Claus wants your secret, {n}.", "{n}, that was faster than Santa down a chimney.", "{n}: one job down, one elf impressed.", "Santa's GPS just added an extra stop at your room, {n}.", "I've seen workshops less organized than you, {n}.", "{n}, you just out-elfed an elf. I'm not jealous. Much.", "{n}, Santa moved you one line higher. There is glitter on it.", "I rang my bell for you, {n}. It's a small bell. Big feelings.", "Somewhere, a snowman is clapping for you, {n}. Carefully."],
+    santa: ["Ho ho ho, {n}! I felt that one all the way at the North Pole.", "{n}, I've checked my list. Twice. You're on the good one.", "That's my kind of work, {n}. And I do the whole planet in one night.", "{n}, this year I'm leaving YOU the cookies.", "My beard just curled with pride, {n}.", "{n}, the sleigh has a seat with your name on it.", "Even I couldn't have done it better, {n}. And I've had centuries of practice.", "{n}, keep this up and the reindeer will start working for you.", "I came down a chimney for THIS, {n}. Worth it."],
+    mrs: ["Well done, {n}, dear. I'm putting the kettle on.", "{n}, I've been running the North Pole for years. That was properly done.", "Lovely work, {n}. Santa could learn a thing or two.", "{n}, that deserves the good cookies. The ones I hide from Santa.", "I'm adjusting my glasses, {n}. Yes. Spotless.", "{n}, between you and me: you're my favourite on the list today.", "That's how it's done, {n}. I'll knit you a medal.", "{n}, the elves are taking notes. I told them to.", "Now THAT is a woman who gets things done, {n}."],
+    snowman: ["Cool. Very cool, {n}. I would know.", "{n}, I'm melting. With pride. Mostly with pride.", "Ice work, {n}!", "{n}, that was so smooth I almost slipped.", "I'd high-five you, {n}, but my arms are sticks.", "{n}, you're on a roll. That's how I was made, too.", "Chill, {n}. You already nailed it.", "Frost-class work, {n}!", "{n}, there's snow one like you.", "My carrot is pointing right at a legend, {n}."],
+    reindeer: ["{n}, I'd fly a lap around the house for that.", "Hoof bump, {n}!", "{n}, the whole herd is cheering. It's loud. Sorry.", "That had real sleigh-pulling energy, {n}.", "{n}, my antlers lit up for you. Literally.", "You're leading the team tonight, {n}.", "{n}, that was oh deer-ly good.", "I'd share my carrots with you, {n}. That's serious.", "{n}, I'd sing about it but you're the singer here."],
+  };
+  const cheerLines = (c) => CHEER_ALL.concat(CHEER_BY[c] || []);
   function elfPick(pool, lines) { let deck = []; try { deck = JSON.parse(localStorage.getItem("vatra.elf." + pool) || "[]"); } catch (e) {}
     if (!Array.isArray(deck) || !deck.length || deck.some(i => !(i >= 0 && i < lines.length))) { deck = lines.map((_, i) => i); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; } }
     const k = deck.pop(); try { localStorage.setItem("vatra.elf." + pool, JSON.stringify(deck)); } catch (e) {} return lines[k]; }
   function elfCheer(person, label) {
     if (!xmasOn()) return; const old = document.getElementById("elfbox"); if (old) old.remove();
-    const n = (R.people[person] || { label: "" }).label, line = elfPick("cheer", ELF_CHEERS).replace(/\{n\}/g, n);
+    const n = (R.people[person] || { label: "" }).label, ch = charOf(person), line = elfPick("cheer:" + ch, cheerLines(ch)).replace(/\{n\}/g, n);
     const box = h("div", { id: "elfbox", class: "elfbox", onclick: () => box.remove() }, h("div", { class: "elfsay" }, h("b", {}, line), h("span", {}, "✓ " + label)));
-    const art = h("div", { class: "elfart" }); art.innerHTML = ELF_SVG; box.appendChild(art);
+    const art = h("div", { class: "elfart" }); art.innerHTML = XCHAR_SVG[ch]; box.appendChild(art);
     const snow = h("div", { class: "confetti snow" }); for (let i = 0; i < 46; i++) snow.appendChild(h("i", { style: "left:" + (Math.random() * 100) + "vw;background:" + ["#FFFFFF", "#EAF4FB", "#F3E3A1", "#F6B9B4"][i % 4] + ";animation-delay:" + (Math.random() * 0.9).toFixed(2) + "s" }));
     document.body.appendChild(snow); document.body.appendChild(box); setTimeout(() => { box.classList.add("bye"); }, 3300); setTimeout(() => { box.remove(); snow.remove(); }, 4000);
   }
@@ -2112,10 +2218,11 @@
     const open = nightTiles(S.today).filter(t => t.p === me && !doneAtMs(t.id)).length + xJobsOn(S.today).filter(a => a.span && a.due !== S.today && (effPerson(a) === me) && !S.done[a.id] && !S.done[a.id + ":skip"] && state(a) !== "future").length;
     const reds = overdueList().filter(o => o.person === me).length;
     const tier = reds ? "red" : open ? "open" : "nice";
-    const line = elfPick("sl" + tier, tier === "red" ? SL_RED : tier === "open" ? SL_OPEN : SL_NICE).replace(/\{n\}/g, n);
+    const ch = charOf(me), pool = (tier === "red" ? SL_RED : tier === "open" ? SL_OPEN : SL_NICE).filter(l => ch === "elf" || (!/\belf\b|stalling|asked me|holding the eraser|I polished|I said/.test(l) && !(ch === "santa" && /Santa/.test(l))));
+    const line = elfPick("sl" + tier + ":" + ch, pool).replace(/\{n\}/g, n);
     const sub = tier === "nice" ? "Nothing open today. Keep it that way." : [open ? open + (open === 1 ? " job" : " jobs") + " still open today" : null, reds ? reds + " red" : null].filter(Boolean).join(" · ") + (tier === "red" ? " · it can still be erased" : " · done before midnight = nice list");
     const close = () => { const b = document.getElementById("slbox"); if (b) b.remove(); };
-    const art = h("div", { class: "slelf" }); art.innerHTML = ELF_SVG;
+    const art = h("div", { class: "slelf" }); art.innerHTML = XCHAR_SVG[ch];
     const box = h("div", { id: "slbox", class: "slbox " + tier, onclick: (e) => { if (e.target.id === "slbox") close(); } },
       h("div", { class: "slcard" }, art,
         h("div", { class: "sltitle" }, "🎅 Santa's list"),
