@@ -440,9 +440,9 @@
   @keyframes elfshadow { 0%, 100% { transform:scale(1); opacity:1; } 50% { transform:scale(.7); opacity:.5; } } @keyframes elfstar { 0% { transform:scale(0) rotate(0); opacity:0; } 50% { transform:scale(1.25) rotate(90deg); opacity:1; } 100% { transform:scale(0) rotate(180deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #xsnow, .xlights i, .elf *, .elf-hop { animation:none !important; } :root[data-xmas] #xsnow { display:none; } }
 </style>
-<script src="./rules.js?v=1795429000"></script>
-<script src="./engine.js?v=1795429000"></script>
-<script>window.VATRA_BUILD="1795429000";</script>
+<script src="./rules.js?v=1795430000"></script>
+<script src="./engine.js?v=1795430000"></script>
+<script>window.VATRA_BUILD="1795430000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -588,7 +588,7 @@
     };
   }
   // ---------- 🎄 Christmas edition: the plan (Mama, 16 Dec 2026, 20:12 to 20:42) ----------
-  // Thu 17 Maya drives to Adi · Fri 18 room declutter, everyone · Sat 19 and Sun 20 common areas in pairs, declutter then deep clean
+  // Thu 17 Maya drives to Adi + room declutter, everyone (moved from Fri 18 at 21:17) · Sat 19 and Sun 20 common areas in pairs, declutter then deep clean
   // (Sat 19 also the tree and wreath, off the game) · Sun 20 Tata: en-suite + our room's floors · Mon 21 Tata's food shop, Sheets + Towels
   // · Tue 22 and Wed 23 baking (claimed, off the game) · Thu 24 morning light pass + grooming. Daily jobs, the dinner chain and laundry stay.
   const XW1 = "2026-12-14", XW2 = "2026-12-21";
@@ -603,7 +603,7 @@
       // the regular weekend jobs of Sat 19 are replaced by the pairs (a job already done stays); Costco and Inbox to Library stay
       list = list.filter(a => !(a.window === "wknd" && !a.date && a.chore !== "shop" && !S.done[a.id]));
       list.push(T("adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17" }));
-      for (const p of R.order) if (p !== "Tata") list.push(T("decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-18", minutes: 30, note: p === "Maya" ? "fit in everything from Adi" : undefined }));
+      for (const p of R.order) if (p !== "Tata") list.push(T("decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-17", minutes: 30, /* moved from Fri 18 to Thu 17 (Mama, 16 Dec 21:17) */ note: p === "Maya" ? "fit in everything from Adi" : undefined }));
       list.push(...pair("kitchen", XPAIR.A, { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }));
       list.push(...pair("bath", XPAIR.B, { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
     }
@@ -1869,8 +1869,8 @@
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
   const xmasOn = () => (S.settings || {}).xmas !== false;
   const XDAYS = [
-    ["2026-12-17", "Maya: drive to Adi and bring everything home."],
-    ["2026-12-18", "Room declutter, everyone. Maya: fit it all into her room."],
+    ["2026-12-17", "Room declutter, everyone. Maya: also drive to Adi, bring everything home and fit it into her room."],
+    ["2026-12-18", "Rooms: finish what is left from yesterday."],
     ["2026-12-19", "Pairs, declutter + deep clean. Mama + Sofia: kitchen. Maya + Corvin: bathroom + closet. Afternoon: the tree and the wreath."],
     ["2026-12-20", "Pairs, declutter + deep clean. Mama + Sofia: dining + hallways, vitrine and drawers, closets. Maya + Corvin: entryways + cubbies, then vacuum + floors. Tata: en-suite, then our room's floors."],
     ["2026-12-21", "Tata: Christmas food shopping. Sheets + Towels."],
