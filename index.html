@@ -440,9 +440,9 @@
   @keyframes elfshadow { 0%, 100% { transform:scale(1); opacity:1; } 50% { transform:scale(.7); opacity:.5; } } @keyframes elfstar { 0% { transform:scale(0) rotate(0); opacity:0; } 50% { transform:scale(1.25) rotate(90deg); opacity:1; } 100% { transform:scale(0) rotate(180deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #xsnow, .xlights i, .elf *, .elf-hop { animation:none !important; } :root[data-xmas] #xsnow { display:none; } }
 </style>
-<script src="./rules.js?v=1795434000"></script>
-<script src="./engine.js?v=1795434000"></script>
-<script>window.VATRA_BUILD="1795434000";</script>
+<script src="./rules.js?v=1795435000"></script>
+<script src="./engine.js?v=1795435000"></script>
+<script>window.VATRA_BUILD="1795435000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -606,7 +606,8 @@
   function xmasPlan(wkDoc, list) {
     const wk = wkDoc.week, nm = (p) => (R.people[p] || { label: p }).label;
     const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, week: wk, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
-    const pair = (idWk, key, names, o) => names.map(p => T(idWk, key + ":" + p, Object.assign({}, o, { person: p, note: "with " + nm(names.find(q => q !== p)) })));
+    // pairs (Mama, 16 Dec 21:29): the job belongs to ONE person; the other one of the pair can assist or spot-check if they want (🤲 Helped in the long-press)
+    const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, note: nm(mate) + " can assist or spot-check" }));
     // a span job: opens on o.date, due Mon 21; returned only for the week view it currently lives in
     const out = [];
     const span = (t) => { const from = t.date, dd = xDoneDate(t.id), day = dd || (S.today < from ? from : S.today > XDUE ? XDUE : S.today);
@@ -621,12 +622,12 @@
     // Maya's drive to Adi is Thu 17 only: Adi comes on Saturday and her things must be cleared by then (Mama, 16 Dec 21:25)
     if (wk === XW1) list.push(T(XW1, "adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17", note: "Thursday only · Adi comes Saturday" }));
     for (const p of R.order) if (p !== "Tata") span(T(XW1, "decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-17", minutes: 30, note: p === "Maya" ? "fit in everything from Adi" : undefined })); // starts Thu 17 (Mama, 16 Dec 21:17)
-    pair(XW1, "kitchen", XPAIR.A, { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }).forEach(span);
-    pair(XW1, "bath", XPAIR.B, { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }).forEach(span);
+    span(one(XW1, "kitchen", "Mama", "Sofia", { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }));
+    span(one(XW1, "bath", "Maya", "Corvin", { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
     { const sun = "2026-12-20";
-      pair(XW2, "dining", XPAIR.A, { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }).forEach(span);
-      pair(XW2, "entry", XPAIR.B, { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }).forEach(span);
-      for (const t of pair(XW2, "vacfloors", XPAIR.B, { chore: "xVacFloors", label: "Vacuum + floors", date: sun })) span(Object.assign(t, { dependsOn: XW2 + "#x:entry:" + t.person }));
+      span(one(XW2, "dining", "Sofia", "Mama", { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
+      span(one(XW2, "entry", "Corvin", "Maya", { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
+      span(Object.assign(one(XW2, "vacfloors", "Corvin", "Maya", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
     list.push(...out);
@@ -639,8 +640,8 @@
       // Sheets + Towels moved from Sat 19 to Mon 21 (Mama, 16 Dec 20:42)
       for (const p of R.order) if (p !== "Tata") list.push(T(XW2, "sheets:" + p, Object.assign({ kind: "own", own: true, counts: false, chore: "sheets", label: "Sheets", person: p, date: mon, minutes: R.std.sheets, note: p === "Mama" ? "Mama + Tata · moved from Sat 19" : "moved from Sat 19" }, p === "Mama" ? { shared: ["Mama", "Tata"] } : {})));
       list.push(T(XW2, "towels", { fixed: true, chore: "towels", label: "Towels", person: xTowels(), date: mon, minutes: R.std.towels, note: "moved from Sat 19" }));
-      list.push(...pair(XW2, "light", XPAIR.A, { chore: "xLight", label: "Light pass · kitchen + dining", date: eve }));
-      list.push(...pair(XW2, "light", XPAIR.B, { chore: "xLight", label: "Light pass · bathroom + entryways", date: eve }));
+      list.push(one(XW2, "light:A", "Mama", "Sofia", { chore: "xLight", label: "Light pass · kitchen + dining", date: eve }));
+      list.push(one(XW2, "light:B", "Maya", "Corvin", { chore: "xLight", label: "Light pass · bathroom + entryways", date: eve }));
       for (const p of R.order) list.push(T(XW2, "groom:" + p, { kind: "own", own: true, counts: false, chore: "grooming", label: "Grooming · this morning", person: p, date: eve, minutes: 0 }));
     }
     return list;
@@ -1891,12 +1892,12 @@
     ["2026-12-16", "Test evening: Mama has a test job to meet the elf. The plan starts tomorrow."],
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
-    ["2026-12-19", "Pair jobs open. Mama + Sofia: kitchen. Maya + Corvin: bathroom + closet. Afternoon: the tree and the wreath."],
-    ["2026-12-20", "More jobs open. Mama + Sofia: dining + hallways, vitrine and drawers, closets. Maya + Corvin: entryways + cubbies, then vacuum + floors. Tata: en-suite, then our room's floors."],
+    ["2026-12-19", "Opens today. Mama: kitchen (Sofia can assist). Maya: bathroom + closet (Corvin can assist). Afternoon: the tree and the wreath."],
+    ["2026-12-20", "Opens today. Sofia: dining + hallways, vitrine and drawers, closets (Mama can assist). Corvin: entryways + cubbies, then vacuum + floors (Maya can assist). Tata: en-suite, then our room's floors."],
     ["2026-12-21", "Last day for every declutter and deep-clean job. Tata: Christmas food shopping. Sheets + Towels."],
     ["2026-12-22", "Baking + cooking. Your prăjitură is on your To-do."],
     ["2026-12-23", "Baking + cooking. Your prăjitură is on your To-do."],
-    ["2026-12-24", "Morning: light cleaning pass in pairs, then grooming."],
+    ["2026-12-24", "Morning: light cleaning pass (Mama: kitchen + dining, Maya: bathroom + entryways), then grooming for everyone."],
   ];
   const XDECO = [["buy", "Buy the tree"], ["decorate", "Decorate the tree"], ["wreath", "Make the wreath"]];
   const XBAKE = [["2026-12-22", "Tue 22"], ["2026-12-23", "Wed 23"]];
