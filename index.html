@@ -386,10 +386,18 @@
   .xletter { background:var(--card); border:1.5px solid var(--line); border-left-width:6px; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
   .xletter .xtext { white-space:pre-wrap; font-size:16px; line-height:1.45; -webkit-user-select:text; user-select:text; }
   .xbake { gap:10px; } .xbake .stxt { flex:1 1 auto; min-width:0; font-size:17px; font-weight:600; line-height:1.25; } .xbake .swho { display:block; font-size:13px; font-weight:500; color:var(--mute); margin-top:1px; } .xbake .more { flex:0 0 auto; border:none; background:none; font-size:18px; color:var(--mute); padding:0 4px; }
+  /* ‹ day › bar on Tonight and the Board (Mama, 16 Dec 21:00) */
+  .daybar { display:flex; align-items:center; gap:10px; border:1.5px solid transparent; border-radius:14px; padding:4px; margin:-4px; }
+  .daybar .dlab { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; } .daybar .dlab b { font-size:17px; } .daybar .dlab .note { font-size:12px; }
+  .daybar .ibtn { font-size:24px; font-weight:700; flex:0 0 auto; } .daybar .ibtn[disabled] { opacity:.25; }
+  .daybar.other { background:var(--amberbg); border-color:var(--amber); margin:0; padding:8px; } .daybar.other .dlab b { color:var(--amberink); font-size:19px; }
+  body.board .daybar .ibtn { width:52px; height:52px; font-size:30px; } body.board .daybar .dlab b { font-size:22px; }
+  .dayjobs .li { padding:8px 10px; gap:8px; } .dayjobs .li .n { font-weight:600; font-size:15px; line-height:1.25; } .dayjobs .li .s { font-size:12px; color:var(--mute); }
+  @media (max-width: 760px) { .btodo.dayjobs { grid-template-columns:1fr; } }
 </style>
-<script src="./rules.js?v=1795427000"></script>
-<script src="./engine.js?v=1795427000"></script>
-<script>window.VATRA_BUILD="1795427000";</script>
+<script src="./rules.js?v=1795428000"></script>
+<script src="./engine.js?v=1795428000"></script>
+<script>window.VATRA_BUILD="1795428000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -600,7 +608,7 @@
     loadPrev();
     render();
     { let idle = Date.now(); const touch = () => { idle = Date.now(); }; for (const ev of ["pointerdown", "keydown", "touchstart"]) document.addEventListener(ev, touch, { passive: true });
-      setInterval(() => { if (isBoard() && S.tab !== "tonight" && Date.now() - idle > 120000 && !$("#sheetbg").classList.contains("on")) { S.tab = "tonight"; render(); } }, 15000); }
+      setInterval(() => { if (isBoard() && (S.tab !== "tonight" || S.vday) && Date.now() - idle > 120000 && !$("#sheetbg").classList.contains("on")) { S.tab = "tonight"; S.vday = null; render(); } }, 15000); }
     setInterval(() => { const t = todayStr(); if (t !== S.today) { const oldWeek = S.week, oldNext = S.nextWeek; S.today = t; const m = monday(); if (oldWeek && oldWeek.week !== m) { S.prevWeek = oldWeek; S.week = oldNext && oldNext.week === m ? oldNext : null; S.nextWeek = null; } else if (!oldWeek) { S.week = null; } loadPrev(); ensureWeek(m); } render(); }, 30000);
   }
   async function loadPrev() {
@@ -1830,9 +1838,9 @@
   const xShort = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
   const xCanDel = (x) => isBoard() || isMgr() || x.from === S.me;
   const xBack = () => { xmasSheet(); };
-  function xBanner() {
-    const t = XDAYS.find(d => d[0] === S.today); if (!t) return null;
-    return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, "🎄 Today"), h("span", {}, t[1]));
+  function xBanner(day) {
+    day = day || S.today; const t = XDAYS.find(d => d[0] === day); if (!t) return null;
+    return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, day === S.today ? "🎄 Today" : "🎄 " + xShort(day)), h("span", {}, t[1]));
   }
   // one line to add something; on the Board it asks who is adding it
   function xAddRow(kind, placeholder) {
@@ -2197,7 +2205,8 @@
     const body = h("div", { class: "body" }); if (ZM !== 1) body.style.zoom = ZM;
     const main = h("div", { class: "main" });
     if (S.dbState === "none") main.appendChild(h("div", { class: "banner" }, "Not connected to the shared board: check the internet, then reopen Vatra. Working locally for now."));
-    if (S.week && (S.tab === "tonight" || S.tab === "mine")) { const xb = xBanner(); if (xb) main.appendChild(xb); }
+    if (S.week && S.tab === "tonight") main.appendChild(dayBar());
+    if (S.week && (S.tab === "tonight" || S.tab === "mine")) { const xb = xBanner(vday()); if (xb) main.appendChild(xb); }
     if (!S.week) main.appendChild(h("div", { class: "note" }, "Loading this week…"));
     else if (S.tab === "tonight") tonight(main);
     else if (S.tab === "mine" && !isBoard()) mine(main);
@@ -2234,7 +2243,7 @@
       longPress(c, () => daySheet(p)); return c;
     }));
     const tabList = isBoard() ? [["tonight", "Tonight"], ["week", "This week"], ["sunday", "Review"]] : [["mine", "Mine"], ["tonight", "Tonight"], ["week", "This week"], ["sunday", "Review"]];
-    const tabs = h("div", { class: "tabs seg", style: "--n:" + tabList.length }, tabList.map(([k, l]) => h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; render(); } }, l)));
+    const tabs = h("div", { class: "tabs seg", style: "--n:" + tabList.length }, tabList.map(([k, l]) => h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; S.vday = null; render(); } }, l)));
     const me = S.me ? (() => { const sw = () => { localStorage.removeItem("vatra.me"); S.me = null; render(); }; const b = h("button", { class: "mepill", title: isBoard() ? "Hold to change this device" : "Switch person", onclick: isBoard() ? null : sw }, "👤 " + ((R.people[S.me] || {}).label || "Kitchen board"), isBoard() ? null : h("span", { class: "swl" }, " · switch")); if (isBoard()) longPress(b, sw); return b; })() : null;
     const u = shopOpenItems().filter(x => isUrg(x)).length;
     const acts = h("div", { class: "topbtns" }, me,
@@ -2439,6 +2448,44 @@
     return t;
   }
 
+  // ---------- ‹ day › on Tonight and the Board (Mama, 16 Dec 20:57 to 21:00: "swipeable to the following days and the previous day") ----------
+  // Yesterday through the next six days, as far as a week plan exists. Other days are mostly for looking: the usual locks apply
+  // (yesterday is Mama's to tick; a future job shows Done only where doing it early is already allowed). Always back to today:
+  // the Board after 2 minutes idle, a phone when Vatra is reopened. Zones, to-dos, pink, 🔥 and timers live on today only.
+  const DAY_BACK = 1, DAY_AHEAD = 6;
+  const dayOk = (d) => d >= E.addDays(S.today, -DAY_BACK) && d <= E.addDays(S.today, DAY_AHEAD) && !!viewByWeek(weekOfDate(d));
+  const vday = () => (S.tab === "tonight" && S.vday && S.vday !== S.today && dayOk(S.vday)) ? S.vday : S.today;
+  function dayShift(n) { const d = E.addDays(vday(), n); if (!dayOk(d)) return false; S.vday = d === S.today ? null : d; render(); const m = document.querySelector(".main"); if (m) m.scrollTop = 0; window.scrollTo(0, 0); return true; }
+  const dayName = (d) => (d === S.today ? "Today" : d === E.addDays(S.today, 1) ? "Tomorrow" : d === E.addDays(S.today, -1) ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "long" })) + " · " + new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+  function dayBar() {
+    const d = vday(), other = d !== S.today, prev = dayOk(E.addDays(d, -1)), next = dayOk(E.addDays(d, 1));
+    return h("div", { class: "daybar" + (other ? " other" : "") },
+      h("button", { class: "ibtn", disabled: prev ? null : "", "aria-label": "Previous day", onclick: () => dayShift(-1) }, "‹"),
+      h("div", { class: "dlab" }, h("b", {}, dayName(d)), other ? h("button", { class: "btn sm", onclick: () => { S.vday = null; render(); } }, "Back to today") : h("span", { class: "note" }, "swipe or tap ‹ › for other days")),
+      h("button", { class: "ibtn", disabled: next ? null : "", "aria-label": "Next day", onclick: () => dayShift(1) }, "›"));
+  }
+  function dayView(main, d) {
+    const W = viewByWeek(weekOfDate(d)); if (!W) return;
+    const sec = (label, node) => { const s = h("div", {}); s.appendChild(h("div", { class: "label" }, label)); s.appendChild(node); return s; };
+    const past = d < S.today;
+    main.appendChild(h("div", { class: "note" }, past ? (isMgr() ? "Yesterday is closed for everyone else. You can still mark a job as done, or cancel it." : "Yesterday is closed. Only Mama can still change it.") : "For looking ahead. Done shows only where a job may be done early."));
+    // a past day: Mama gets "✓ Was done" on anything left open (the same record as in Go over reds: counted on its own day)
+    const li = (a, who) => { const st = state(a); const open = past && isMgr() && !a.unassigned && ["missed", "overdue", "pending"].includes(st);
+      const el = h("div", { class: "li " + st }, h("div", {}, h("div", { class: "n" }, a.label + (who ? " · " + plabel(effPerson(a)) : "")), h("div", { class: "s" }, sub(a, st) || (st === "future" ? "later" : ""))), h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" }, open ? h("button", { class: "btn sm", onclick: () => wasDone(a) }, "✓ Was done") : null, acts(a, st).filter(x => !(open && x.tagName === "BUTTON" && x.textContent === "Done")))); fx(el, a); longPress(el, () => sheetFor(a)); return el; };
+    const ev = ["cook", "souschef", "dishes", "finisher"].map(r => W.assignments.find(a => a.kind === "evening" && a.role === r && a.date === d)).filter(Boolean);
+    if (ev.length && past) main.appendChild(sec("Dinner", h("div", { class: "list dayjobs" }, ev.map(a => li(a, true)))));
+    else if (ev.length) { const row = h("div", { class: "row" }); ev.forEach((a, i) => { if (i) row.appendChild(h("div", { class: "arrow" }, "›")); row.appendChild(tile(a)); }); main.appendChild(sec("Dinner", row)); }
+    { const Z = viewByWeek(zoneWeekOf(d)) || W, zs = Z.assignments.filter(a => a.kind === "zone"); if (zs.length) main.appendChild(sec("Zones that day", h("div", { class: "note", style: "font-size:15px;color:var(--ink)" }, zs.map(a => a.label + ": " + plabel(effPerson(a))).join("  ·  ")))); }
+    const jobs = W.assignments.filter(okBath).filter(a => !["evening", "zone", "arrival", "streak"].includes(a.kind) && !a.bathDay && !a.unassigned && (a.date ? a.date === d : (a.due === d || shopFri(a, d))));
+    const cols = R.order.map(p => { const mine = jobs.filter(a => effPerson(a) === p || (a.shared || []).includes(p)); return h("div", { class: "col", style: "border-top-color:" + PCOL[p] }, h("div", { class: "pn" }, pdot(p), plabel(p), h("span", { class: "note", style: "margin-left:auto" }, mine.length ? String(mine.length) : "")), mine.length ? mine.map(a => li(a)) : h("div", { class: "note", style: "padding:0 2px" }, "—")); });
+    main.appendChild(sec("Jobs · " + dayName(d).split(" · ")[0].toLowerCase(), h("div", { class: "btodo dayjobs" }, cols)));
+  }
+  // swipe left = next day, right = previous day; only on Tonight, never while a sheet is open or inside something that scrolls sideways
+  { let sx = 0, sy = 0, st = 0, ok = false;
+    const sideScroll = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { const ox = getComputedStyle(el).overflowX; if (ox === "auto" || ox === "scroll") return true; } } return false; };
+    document.addEventListener("touchstart", (e) => { ok = false; if (e.touches.length !== 1 || S.tab !== "tonight" || !S.week || $("#sheetbg").classList.contains("on")) return; const t = e.target; if (!t.closest || !t.closest(".main") || t.closest("input,textarea,select") || sideScroll(t)) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); ok = true; }, { passive: true });
+    document.addEventListener("touchend", (e) => { if (!ok) return; ok = false; const c = e.changedTouches[0], dx = c.clientX - sx, dy = c.clientY - sy; if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2.2 * Math.abs(dy)) return; dayShift(dx < 0 ? 1 : -1); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && S.vday && !isBoard()) { S.vday = null; render(); } }); }
   // ---------- Kitchen board (Mama, 8 Nov 00:32): zones first, then the dinner chain with 🍅, then chips ----------
   const DOTS = (a) => { const W = V(); const start = R.startDate || ""; const out = []; for (let i = -1; i < 6; i++) { const d = E.addDays(a.week, i); /* dots run Sun to Sat (Mama, 8 Nov 01:45) */ const did = S.done[a.id + "@" + d]; const sk = S.done[a.id + "@" + d + ":skip"]; if (d < start) continue; /* days before the app started: no dot (Mama, 8 Nov 01:43) */ else if (did) out.push(["●", ""]); else if (sk) out.push(["○", "o"]); else if (d < S.today) out.push(["●", "x"]); else if (d === S.today) out.push(["◉", "t"]); else out.push(["○", "o"]); } return h("div", { class: "dots", title: "Sun to Sat" }, out.map(([c, k]) => h("span", { class: k }, c))); };
   function boardView(main) {
@@ -2513,6 +2560,7 @@
     if (od.length) main.appendChild(h("div", { class: "redrow", style: "background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;gap:16px;flex-wrap:wrap;font-size:14px" }, od.map(o => h("span", {}, h("b", {}, R.people[o.person].label), " · " + o.what))));
   }
   function tonight(main) {
+    if (vday() !== S.today) return dayView(main, vday());
     if (isBoard()) return boardView(main);
     { const hn = houseNight(S.today); if (hn.hit) { document.body.classList.add("pinkday"); main.appendChild(h("div", { class: "pinkbar" }, "House done before 11 🎉", h("div", { style: "font-size:13px;font-weight:500" }, "Everyone finished on time tonight."))); confetti("house:" + S.today); }
       const nb = nineBanner(); if (nb) main.appendChild(nb);
