@@ -440,9 +440,9 @@
   @keyframes elfshadow { 0%, 100% { transform:scale(1); opacity:1; } 50% { transform:scale(.7); opacity:.5; } } @keyframes elfstar { 0% { transform:scale(0) rotate(0); opacity:0; } 50% { transform:scale(1.25) rotate(90deg); opacity:1; } 100% { transform:scale(0) rotate(180deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #xsnow, .xlights i, .elf *, .elf-hop { animation:none !important; } :root[data-xmas] #xsnow { display:none; } }
 </style>
-<script src="./rules.js?v=1795433000"></script>
-<script src="./engine.js?v=1795433000"></script>
-<script>window.VATRA_BUILD="1795433000";</script>
+<script src="./rules.js?v=1795434000"></script>
+<script src="./engine.js?v=1795434000"></script>
+<script>window.VATRA_BUILD="1795434000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -630,6 +630,8 @@
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
     list.push(...out);
+    // a mock job for Wed 16 only, so Mama can try the elf and the switch (Mama, 16 Dec 21:27). No minutes, not in pink; gone on Thu 17.
+    if (wk === XW1 && S.today === "2026-12-16") list.push(T(XW1, "test", { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet the elf", person: "Mama", date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
     if (wk === XW2) {
       // --- one-day jobs ---
       const mon = "2026-12-21", eve = "2026-12-24";
@@ -1886,6 +1888,7 @@
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
   const xmasOn = () => (S.settings || {}).xmas !== false;
   const XDAYS = [
+    ["2026-12-16", "Test evening: Mama has a test job to meet the elf. The plan starts tomorrow."],
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Pair jobs open. Mama + Sofia: kitchen. Maya + Corvin: bathroom + closet. Afternoon: the tree and the wreath."],
