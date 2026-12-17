@@ -366,10 +366,30 @@
   .ktag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#8C857B; border:1px solid #D9D4CB; border-radius:5px; padding:0 5px; margin:2px 0 1px; }
   .legend2 { font-size:11.5px; color:var(--mute); margin-top:4px; }
 .shopurg{white-space:nowrap;background:#d64545!important;color:#fff!important;border-color:#d64545!important;font-weight:700;animation:shopPulse 1.6s ease-in-out infinite}@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.55)}50%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
+  /* 🎄 Christmas edition (Mama, 16 Dec 2026): deep green, red, gold, cream. Colours only; Mama switches it off in the 🎄 sheet. */
+  :root[data-xmas] { --bg:#F6F0E2; --card:#FFFDF7; --card2:#FBF6EA; --ink:#173D2A; --mute:#5E6B5C; --line:#DCD2B8; --soft:#ECE4CF; --soft2:#C9BE9E; --green:#1F6B42; --greenbg:#E3F0E4; --red:#B3261E; --amber:#C9A227; --amberbg:#FBF3D6; --amberink:#7A5F10; --onink:#FFF8E7; --xgold:#C9A227; --xtop:#173D2A; --xtopink:#FFF8E7; }
+  @media (prefers-color-scheme: dark) { :root[data-xmas]:not([data-theme="light"]) { --bg:#0E1913; --card:#17261D; --card2:#132018; --ink:#F3ECDA; --mute:#A5B3A2; --line:#2D4335; --soft:#1F3227; --soft2:#3F5746; --green:#6CC08A; --greenbg:#1A3324; --red:#D9463B; --amber:#E0BC4A; --amberbg:#3A3011; --amberink:#F0D584; --onink:#0E1913; --xgold:#E0BC4A; --xtop:#0A2014; --xtopink:#F3ECDA; } }
+  :root[data-xmas][data-theme="dark"] { --bg:#0E1913; --card:#17261D; --card2:#132018; --ink:#F3ECDA; --mute:#A5B3A2; --line:#2D4335; --soft:#1F3227; --soft2:#3F5746; --green:#6CC08A; --greenbg:#1A3324; --red:#D9463B; --amber:#E0BC4A; --amberbg:#3A3011; --amberink:#F0D584; --onink:#0E1913; --xgold:#E0BC4A; --xtop:#0A2014; --xtopink:#F3ECDA; }
+  :root[data-xmas] .top { background:var(--xtop); border-bottom:5px solid transparent; border-image:repeating-linear-gradient(90deg, #B3261E 0 18px, var(--xgold) 18px 24px, #1F6B42 24px 42px, var(--xgold) 42px 48px) 5; }
+  :root[data-xmas] .brand b { color:var(--xtopink); } :root[data-xmas] .brand b::before { content:"🎄 "; } :root[data-xmas] .brand span { color:var(--xtopink); opacity:.75; }
+  :root[data-xmas] .top > .tabs button.on { background:var(--xgold); color:#1B2A1F; }
+  @media (max-width:380px) { .topbtns .ibtn { width:34px; } .topbtns .ibtn.lbl, .topbtns .ibtn.shopurg { width:auto; white-space:nowrap; padding:0 6px; } }
+  :root[data-xmas] .mepill { background:var(--xgold); color:#1B2A1F; }
+  :root[data-xmas] .todofab { background:#B3261E; color:#FFF8E7; }
+  .ibtn.xmasbtn { font-size:20px; }
+  .confetti.snow i { width:9px; height:9px; border-radius:50%; box-shadow:0 0 0 1px rgba(120,150,170,.35); animation-duration:3.2s; }
+  .xbanner { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; font:inherit; color:var(--ink); background:var(--greenbg); border:1.5px solid var(--green); border-left-width:6px; border-radius:12px; padding:10px 14px; margin-bottom:10px; }
+  .xbanner b { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--green); } .xbanner span { font-size:15px; font-weight:600; line-height:1.3; }
+  .xtabs { margin-bottom:10px; flex:0 0 auto; } .xtabs button { padding:8px 2px; font-size:13px; min-width:0; }
+  .xadd { display:flex; gap:8px; } .xadd .xin { flex:1 1 auto; min-width:0; font:inherit; font-size:17px; padding:10px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); box-sizing:border-box; -webkit-user-select:text; user-select:text; }
+  .xday { align-items:flex-start; } .xday .n { font-weight:700; font-size:14px; } .xday .s { font-size:15px; color:var(--ink); line-height:1.35; margin-top:2px; } .xday.past { opacity:.5; } .xday.now { border-color:var(--green); border-width:2.5px; background:var(--greenbg); }
+  .xletter { background:var(--card); border:1.5px solid var(--line); border-left-width:6px; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+  .xletter .xtext { white-space:pre-wrap; font-size:16px; line-height:1.45; -webkit-user-select:text; user-select:text; }
+  .xbake { gap:10px; } .xbake .stxt { flex:1 1 auto; min-width:0; font-size:17px; font-weight:600; line-height:1.25; } .xbake .swho { display:block; font-size:13px; font-weight:500; color:var(--mute); margin-top:1px; } .xbake .more { flex:0 0 auto; border:none; background:none; font-size:18px; color:var(--mute); padding:0 4px; }
 </style>
-<script src="./rules.js?v=1795426000"></script>
-<script src="./engine.js?v=1795426000"></script>
-<script>window.VATRA_BUILD="1795426000";</script>
+<script src="./rules.js?v=1795427000"></script>
+<script src="./engine.js?v=1795427000"></script>
+<script>window.VATRA_BUILD="1795427000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -432,7 +452,7 @@
     me: localStorage.getItem("vatra.me") || null,
     tab: (localStorage.getItem("vatra.me") && localStorage.getItem("vatra.me") !== "Board") ? "mine" : "tonight",
     db: null, dbState: "loading", // loading | ok | none
-    week: null, nextWeek: null, ideas: [], shop: [], asks: [], todos: [], gym: [], todoErr: false, rewards: [], mess: [], gone: {}, sheetKeep: false, done: {}, laundry: null, away: {}, settings: {}, streaks: {},
+    week: null, nextWeek: null, ideas: [], shop: [], asks: [], todos: [], gym: [], xmas: [], todoErr: false, rewards: [], mess: [], gone: {}, sheetKeep: false, done: {}, laundry: null, away: {}, settings: {}, streaks: {},
     running: JSON.parse(localStorage.getItem("vatra.running") || "{}"),
     pomo: JSON.parse(localStorage.getItem("vatra.pomo") || "{}"),
     today: todayStr(),
@@ -476,6 +496,9 @@
     async writeTodo(x) { const i = S.todos.findIndex(y => y.id === x.id); if (i >= 0) S.todos[i] = x; else S.todos.push(x); render(); try { if (S.db) await S.db.doc("todos/" + docId(x.id)).set(x); else { const l = local.get("todos") || {}; l[x.id] = x; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
     // 🏋️ gym visits and "paid" marks are stored in the todos collection (the database already allows it), marked gym: true
     async writeGym(x) { delete S.gone[x.id]; S.gym = S.gym.filter(y => y.id !== x.id).concat([x]); render(); try { if (S.db) await S.db.doc("todos/" + docId(x.id)).set(x); else { const l = local.get("todos") || {}; l[x.id] = x; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
+    // 🎄 Christmas lists (letters, baking, movies, activities, tree) also live in the todos collection, marked xmas: true
+    async writeXmas(x) { delete S.gone[x.id]; S.xmas = S.xmas.filter(y => y.id !== x.id).concat([x]); try { if (S.db) await S.db.doc("todos/" + docId(x.id)).set(x); else { const l = local.get("todos") || {}; l[x.id] = x; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
+    async deleteXmas(id) { S.xmas = S.xmas.filter(y => y.id !== id); S.gone[id] = Date.now(); try { if (S.db) await delDoc("todos/" + docId(id), { id, xmas: true }); else { const l = local.get("todos") || {}; delete l[id]; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
     async deleteGym(id) { S.gym = S.gym.filter(y => y.id !== id); S.gone[id] = Date.now(); render(); try { if (S.db) await delDoc("todos/" + docId(id), { id }); else { const l = local.get("todos") || {}; delete l[id]; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
     async deleteTodo(id) { if (S.pomo[id]) { delete S.pomo[id]; localStorage.setItem("vatra.pomo", JSON.stringify(S.pomo)); } S.todos = S.todos.filter(y => y.id !== id); S.gone[id] = Date.now(); render(); try { if (S.db) await delDoc("todos/" + docId(id), { id }); else { const l = local.get("todos") || {}; delete l[id]; local.set("todos", l); } } catch (e) { S.todoErr = true; render(); } },
     async writeSettings(patch) { S.settings = Object.assign({}, S.settings, patch); if (S.db) await S.db.doc("settings/main").set(S.settings); else local.set("settings", S.settings); render(); },
@@ -510,6 +533,45 @@
       for (const x of list) if (x.kind === "laundry" && x.chore === "deliver" && x.date === "2026-11-12" && x.person === "Maya") x.person = "Sofia";
       list.push({ id: "2026-11-09#sheets:Sofia", week: "2026-11-09", kind: "own", chore: "sheets", label: "Sheets", person: "Sofia", due: "2026-11-14", window: "wknd", minutes: R.buckets.M, own: true, counts: false, note: "moved from 7 Nov" });
     };
+  }
+  // ---------- 🎄 Christmas edition: the plan (Mama, 16 Dec 2026, 20:12 to 20:42) ----------
+  // Thu 17 Maya drives to Adi · Fri 18 room declutter, everyone · Sat 19 and Sun 20 common areas in pairs, declutter then deep clean
+  // (Sat 19 also the tree and wreath, off the game) · Sun 20 Tata: en-suite + our room's floors · Mon 21 Tata's food shop, Sheets + Towels
+  // · Tue 22 and Wed 23 baking (claimed, off the game) · Thu 24 morning light pass + grooming. Daily jobs, the dinner chain and laundry stay.
+  const XW1 = "2026-12-14", XW2 = "2026-12-21";
+  const XPAIR = { A: ["Mama", "Sofia"], B: ["Maya", "Corvin"] };
+  const xTowels = () => { const d = [S.week, S.prevWeek].find(x => x && x.week === XW1); const t = d && d.assignments.find(a => a.chore === "towels"); if (!t) return "Corvin"; const o = S.done[t.id + ":override"]; return (o && o.person) || t.person || "Corvin"; };
+  const xmasKey = (wkDoc) => wkDoc.assignments.filter(a => a.window === "wknd" && !a.date && S.done[a.id]).map(a => a.id).join(",") + "|" + (wkDoc.week === XW2 ? xTowels() : "");
+  function xmasPlan(wkDoc, list) {
+    const wk = wkDoc.week, nm = (p) => (R.people[p] || { label: p }).label;
+    const T = (key, o) => Object.assign({ id: wk + "#x:" + key, week: wk, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
+    const pair = (key, names, o) => names.map(p => T(key + ":" + p, Object.assign({}, o, { person: p, note: "with " + nm(names.find(q => q !== p)) })));
+    if (wk === XW1) {
+      // the regular weekend jobs of Sat 19 are replaced by the pairs (a job already done stays); Costco and Inbox to Library stay
+      list = list.filter(a => !(a.window === "wknd" && !a.date && a.chore !== "shop" && !S.done[a.id]));
+      list.push(T("adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17" }));
+      for (const p of R.order) if (p !== "Tata") list.push(T("decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-18", minutes: 30, note: p === "Maya" ? "fit in everything from Adi" : undefined }));
+      list.push(...pair("kitchen", XPAIR.A, { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }));
+      list.push(...pair("bath", XPAIR.B, { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
+    }
+    if (wk === XW2) {
+      // the week's shop is the Christmas food shop on Mon 21 (the usual Costco would fall on 25 / 26 Dec)
+      list = list.filter(a => !(a.chore === "shop" && !S.done[a.id]));
+      const sun = "2026-12-20", mon = "2026-12-21", eve = "2026-12-24";
+      list.push(...pair("dining", XPAIR.A, { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
+      list.push(...pair("entry", XPAIR.B, { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
+      for (const t of pair("vacfloors", XPAIR.B, { chore: "xVacFloors", label: "Vacuum + floors", date: sun })) list.push(Object.assign(t, { dependsOn: wk + "#x:entry:" + t.person }));
+      list.push(T("ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
+      list.push(T("roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: wk + "#x:ensuite" }));
+      list.push(T("shop", { kind: "fixed", fixed: true, chore: "xShop", label: "Christmas food shopping", person: "Tata", date: mon }));
+      // Sheets + Towels moved from Sat 19 to Mon 21 (Mama, 16 Dec 20:42)
+      for (const p of R.order) if (p !== "Tata") list.push(T("sheets:" + p, Object.assign({ kind: "own", own: true, counts: false, chore: "sheets", label: "Sheets", person: p, date: mon, minutes: R.std.sheets, note: p === "Mama" ? "Mama + Tata · moved from Sat 19" : "moved from Sat 19" }, p === "Mama" ? { shared: ["Mama", "Tata"] } : {})));
+      list.push(T("towels", { fixed: true, chore: "towels", label: "Towels", person: xTowels(), date: mon, minutes: R.std.towels, note: "moved from Sat 19" }));
+      list.push(...pair("light", XPAIR.A, { chore: "xLight", label: "Light pass · kitchen + dining", date: eve }));
+      list.push(...pair("light", XPAIR.B, { chore: "xLight", label: "Light pass · bathroom + entryways", date: eve }));
+      for (const p of R.order) list.push(T("groom:" + p, { kind: "own", own: true, counts: false, chore: "grooming", label: "Grooming · this morning", person: p, date: eve, minutes: 0 }));
+    }
+    return list;
   }
   async function ensureWeek(mon) {
     const existing = mon === monday() ? S.week : S.nextWeek;
@@ -555,7 +617,7 @@
     S.mess = Object.values(local.get("mess") || {});
     S.shop = Object.values(local.get("shop") || {});
     S.asks = Object.values(local.get("asks") || {});
-    { const all = Object.values(local.get("todos") || {}); S.todos = all.filter(b => !b.gym); S.gym = all.filter(b => b.gym); }
+    { const all = Object.values(local.get("todos") || {}); S.todos = all.filter(b => !b.gym && !b.xmas); S.gym = all.filter(b => b.gym); S.xmas = all.filter(b => b.xmas); }
     S.laundry = local.get("laundry"); S.away = local.get("away") || {}; S.settings = local.get("settings") || {};
   }
   function subscribe() {
@@ -568,7 +630,7 @@
     db.doc("state/laundry").onSnapshot(s => { S.laundry = s.exists ? s.data() : null; render(); }, () => {});
     db.doc("state/away").onSnapshot(s => { S.away = s.exists ? s.data() : {}; render(); }, () => {});
     db.collection("asks").onSnapshot(s => { S.asks = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); render(); }, () => {});
-    db.collection("todos").onSnapshot(s => { S.todoErr = false; const all = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); S.todos = all.filter(b => !b.gym); S.gym = all.filter(b => b.gym); render(); }, () => { S.todoErr = true; render(); });
+    db.collection("todos").onSnapshot(s => { S.todoErr = false; const all = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); S.todos = all.filter(b => !b.gym && !b.xmas); S.gym = all.filter(b => b.gym); S.xmas = all.filter(b => b.xmas); render(); refreshXmas(); }, () => { S.todoErr = true; render(); });
     db.collection("shop").onSnapshot(s => { S.shop = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); render(); refreshShopSheet(); }, () => {});
     db.collection("mess").onSnapshot(s => { S.mess = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); render(); }, () => {});
     db.collection("rewards").onSnapshot(s => { S.rewards = s.docs.map(d => d.data()).filter(b => live(b) && !S.gone[b.id]); render(); refreshRewardSheet(); }, () => {});
@@ -598,6 +660,7 @@
     const ovr = OFFP ? Object.keys(S.done).filter(k => k.endsWith(":override") && k.startsWith(wkDoc.week)).map(k => k + S.done[k].person).join(",") : "";
     const key = wkDoc.generatedAt + "|" + moves.map(m => m.id + m.date).join(",") + "|" + JSON.stringify(STD) + "|" + OFFP + "|" + ovr + "|" + JSON.stringify(PP);
     let key2 = key; if (wkDoc.week === FIRST_SUN) { const d2 = [S.prevWeek, S.week].find(x => x && x.week === "2026-11-02"); if (d2) { viewOf(d2); key2 = key + "|" + ((_vc["2026-11-02"] || {}).key || ""); } }
+    if (wkDoc.week === XW1 || wkDoc.week === XW2) key2 += "|x" + xmasKey(wkDoc);
     const c = _vc[wkDoc.week]; if (c && c.key === key2) return c.v;
     const byLoad = {}; for (const m of moves) if (m.move) byLoad[m.load] = m.date;
     const cancelled = new Set(moves.filter(m => m.cancel).map(m => m.load));
@@ -695,6 +758,8 @@
     // Sunday 8 belongs to the 9 Nov week: the 2 Nov week hands over its Sunday jobs unchanged (same people, same ids)
     if (wkDoc.week === "2026-11-02") { _sun8 = w.assignments.filter(x => x.kind !== "zone" && (x.date === SUN8 || (!x.date && x.due === SUN8))); w.assignments = w.assignments.filter(x => !_sun8.includes(x)); }
     if (wkDoc.week === FIRST_SUN) w.assignments = _sun8.filter(x => x.chore !== "shop").concat(w.assignments); /* Sun 8 Costco cancelled (Mama, 8 Nov 03:01) */
+    // 🎄 Christmas edition: the plan for Thu 17 to Thu 24 Dec (Mama, 16 Dec 2026). A display patch: the stored weeks are untouched.
+    if (wkDoc.week === XW1 || wkDoc.week === XW2) w.assignments = xmasPlan(wkDoc, w.assignments);
     // no My Room Reset on the day you have My Room Deep (Saturday) (Mama, 7 Nov 21:01)
     { const deep = {}; for (const x of w.assignments) if (x.chore === "roomDeep") deep[x.person + "|" + (x.date || x.due)] = 1;
       w.assignments = w.assignments.filter(x => !(x.chore === "roomReset" && deep[x.person + "|" + x.date])); }
@@ -1104,7 +1169,7 @@
   }
   function nightPerson(a, pool) { if (a.bathDay) { const z = pool.find(x => x.id === a.zoneRef); return z ? effPerson(z) : a.person; } return effPerson(a); }
   // the must-do tiles of one evening: Dinner Service, Finisher, laundry, fixed jobs, zone days, My Room Reset, dated weekly jobs, asks
-  const NIGHT_OWN = ["roomReset", "roomDeep", "filing", "sheets"];
+  const NIGHT_OWN = ["roomReset", "roomDeep", "filing", "sheets", "roomDeclutter", "grooming"]; // room declutter and grooming count for pink on their day (🎄 16 Dec)
   function nightTiles(d) {
     const pool = [].concat(V() ? V().assignments : [], PV() ? PV().assignments : [], NV() ? NV().assignments : []).filter(okBath);
     const out = [];
@@ -1151,7 +1216,7 @@
   function chefConfetti(d) { for (const p of R.order) if (chefBy8(p, d) === true && (isBoard() || p === S.me)) confetti("chef:" + p + ":" + d, BLUE); }
   function confetti(key, colors) {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem("vatra.confetti") || "{}"); } catch (e) {} if (seen[key]) return; seen[key] = 1; try { localStorage.setItem("vatra.confetti", JSON.stringify(seen)); } catch (e) {}
-    const box = h("div", { class: "confetti" }); const cols = colors || ["#F4A7B9", "#E07A5F", "#F6D365", "#9ED2C6", "#C3A6E8", "#FFFFFF"];
+    const snow = xmasOn() && !colors; const box = h("div", { class: "confetti" + (snow ? " snow" : "") }); const cols = snow ? ["#FFFFFF", "#FFFFFF", "#EAF4FB", "#F3E3A1"] : colors || ["#F4A7B9", "#E07A5F", "#F6D365", "#9ED2C6", "#C3A6E8", "#FFFFFF"];
     for (let i = 0; i < 70; i++) { const c = h("i", { style: "left:" + (Math.random() * 100) + "vw;background:" + cols[i % cols.length] + ";animation-delay:" + (Math.random() * 0.6).toFixed(2) + "s;transform:rotate(" + Math.floor(Math.random() * 360) + "deg)" }); box.appendChild(c); }
     document.body.appendChild(box); setTimeout(() => box.remove(), 3500);
   }
@@ -1744,6 +1809,101 @@
       ex ? null : openAsksBox());
     S.sheetKeep = true;
   }
+  // ---------- 🎄 Christmas edition: look, plan and lists (Mama, 16 Dec 2026) ----------
+  // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
+  const xmasOn = () => (S.settings || {}).xmas !== false;
+  const XDAYS = [
+    ["2026-12-17", "Maya: drive to Adi and bring everything home."],
+    ["2026-12-18", "Room declutter, everyone. Maya: fit it all into her room."],
+    ["2026-12-19", "Pairs, declutter + deep clean. Mama + Sofia: kitchen. Maya + Corvin: bathroom + closet. Afternoon: the tree and the wreath."],
+    ["2026-12-20", "Pairs, declutter + deep clean. Mama + Sofia: dining + hallways, vitrine and drawers, closets. Maya + Corvin: entryways + cubbies, then vacuum + floors. Tata: en-suite, then our room's floors."],
+    ["2026-12-21", "Tata: Christmas food shopping. Sheets + Towels."],
+    ["2026-12-22", "Baking + cooking. Your prăjitură is on your To-do."],
+    ["2026-12-23", "Baking + cooking. Your prăjitură is on your To-do."],
+    ["2026-12-24", "Morning: light cleaning pass in pairs, then grooming."],
+  ];
+  const XDECO = [["buy", "Buy the tree"], ["decorate", "Decorate the tree"], ["wreath", "Make the wreath"]];
+  const XBAKE = [["2026-12-22", "Tue 22"], ["2026-12-23", "Wed 23"]];
+  const XTABS = [["plan", "Plan"], ["santa", "Santa"], ["bake", "Baking"], ["movies", "Movies"], ["acts", "Activities"]];
+  let xmasOpen = false;
+  const xOf = (kind) => S.xmas.filter(x => x.kind === kind && !x.deleted).sort((a, b) => ((a.at || "") < (b.at || "") ? -1 : 1));
+  const xShort = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+  const xCanDel = (x) => isBoard() || isMgr() || x.from === S.me;
+  const xBack = () => { xmasSheet(); };
+  function xBanner() {
+    const t = XDAYS.find(d => d[0] === S.today); if (!t) return null;
+    return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, "🎄 Today"), h("span", {}, t[1]));
+  }
+  // one line to add something; on the Board it asks who is adding it
+  function xAddRow(kind, placeholder) {
+    const inp = h("input", { class: "xin", type: "text", placeholder, enterkeyhint: "done", autocomplete: "off" });
+    const add = () => { const text = inp.value.trim(); if (!text) { inp.focus(); return; } inp.value = ""; xmasOpen = false;
+      asWho(R.order, "Who is adding it?", async (p) => { await store.writeXmas({ id: "xmas_" + kind + "_" + Date.now(), xmas: true, kind, text, from: p, at: new Date().toISOString() }); xBack(); }); };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    return h("div", { class: "xadd" }, inp, h("button", { class: "btn", onclick: add }, "Add"));
+  }
+  function xDelBtn(x, also) { return xCanDel(x) ? h("button", { class: "more", title: "Delete", onclick: async (e) => { e.stopPropagation(); if (also) await also(); await store.deleteXmas(x.id); refreshXmas(true); } }, "✕") : null; }
+  function xPlanPane() {
+    const deco = XDECO.map(([k, label]) => { const id = "xmas_deco_" + k, x = S.xmas.find(y => y.id === id), done = !!(x && x.done);
+      const row = h("div", { class: "li shoprow" + (done ? " done" : ""), role: "checkbox", "aria-checked": done ? "true" : "false" }, h("div", { class: "chk" + (done ? " on" : "") }, done ? "✓" : ""), h("div", { class: "stxt" }, label));
+      row.addEventListener("click", async () => { await store.writeXmas({ id, xmas: true, kind: "deco", text: label, done: !done, at: new Date().toISOString() }); refreshXmas(true); }); return row; });
+    return h("div", {},
+      h("div", { class: "list" }, XDAYS.map(([d, t]) => h("div", { class: "li xday" + (d === S.today ? " now" : d < S.today ? " past" : "") }, h("div", {}, h("div", { class: "n" }, xShort(d) + (d === S.today ? " · today" : "")), h("div", { class: "s" }, t))))),
+      h("p", { class: "note" }, "Daily jobs, the dinner chain and laundry stay every day. The cleaning jobs are on Mine and on the Board, with minutes as usual."),
+      h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sat 19 · tree and wreath · together"), h("div", { class: "list" }, deco),
+      isMgr() ? h("button", { class: "btn quiet sm", style: "margin-top:16px", onclick: async () => { await store.writeSettings({ xmas: !xmasOn() }); refreshXmas(true); } }, xmasOn() ? "🎄 Christmas look is on · turn it off" : "🎄 Christmas look is off · turn it on") : null);
+  }
+  function xLetterSheet() {
+    xmasOpen = false; const id = "xmas_letter_" + S.me, cur = S.xmas.find(y => y.id === id);
+    const ta = h("textarea", { rows: "9", placeholder: "Dear Santa, …", style: "width:100%;font:inherit;font-size:17px;line-height:1.4;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-sizing:border-box" }); ta.value = cur ? cur.text || "" : "";
+    sheet(h("h3", {}, "✉️ My letter to Santa"), h("p", { class: "note" }, "Everyone in the family can read it."), ta,
+      h("button", { class: "btn", onclick: async () => { const text = ta.value.trim(); if (text) await store.writeXmas({ id, xmas: true, kind: "letter", who: S.me, text, at: new Date().toISOString() }); else if (cur) await store.deleteXmas(id); xBack(); } }, "Save"),
+      h("button", { class: "btn quiet", onclick: xBack }, "Back"));
+    S.sheetKeep = true;
+  }
+  function xSantaPane() {
+    return h("div", {}, h("p", { class: "note" }, isBoard() ? "Everyone can read the letters. Each one is written on its owner's phone." : "Everyone can read the letters. Write yours below."),
+      h("div", { class: "list" }, R.order.map(p => { const x = S.xmas.find(y => y.id === "xmas_letter_" + p);
+        return h("div", { class: "xletter", style: "border-left-color:" + PCOL[p] }, h("div", { class: "label", style: "margin:0;color:var(--ink)" }, pdot(p), plabel(p)),
+          x && x.text ? h("div", { class: "xtext" }, x.text) : h("div", { class: "note" }, "No letter yet."),
+          p === S.me ? h("button", { class: "btn " + (x ? "quiet " : "") + "sm", style: "align-self:flex-start", onclick: xLetterSheet }, x ? "✏️ Edit my letter" : "✉️ Write my letter") : null); })));
+  }
+  // Baking: anyone adds a prăjitură, one person claims it for Tue 22 or Wed 23. The claim puts "🍪 Bake: …" on that person's To-do (off the game).
+  const xBakeTodo = (x) => "todo_xbake_" + x.id;
+  function xClaim(x) {
+    xmasOpen = false;
+    asWho(R.order, "Who is making it?", (p) => { sheet(h("h3", {}, "🍪 " + x.text), h("p", { class: "note" }, plabel(p) + " makes it. Which day?"),
+      h("div", { class: "pick big" }, XBAKE.map(([d, l]) => h("button", { onclick: async () => {
+        await store.writeXmas(Object.assign({}, x, { by: p, date: d }));
+        await store.writeTodo({ id: xBakeTodo(x), text: "🍪 Bake: " + x.text, to: p, from: p, date: d, time: null, urgent: false, status: "open", at: new Date().toISOString(), cal: null });
+        xBack(); } }, l))), h("button", { class: "btn quiet", onclick: xBack }, "Back")); });
+  }
+  async function xUnclaim(x) { await store.deleteTodo(xBakeTodo(x)); await store.writeXmas(Object.assign({}, x, { by: null, date: null })); refreshXmas(true); }
+  function xBakePane() {
+    const items = xOf("bake");
+    return h("div", {}, h("p", { class: "note" }, "Add a prăjitură, or claim one. Put what yours needs on the 🛒 list by Sun 20: Tata shops on Mon 21."), xAddRow("bake", "e.g. cornulețe"),
+      items.length ? h("div", { class: "list", style: "margin-top:10px" }, items.map(x => { const mine = x.by && (x.by === S.me || isMgr() || isBoard()); const day = (XBAKE.find(b => b[0] === x.date) || [])[1];
+        return h("div", { class: "li xbake", style: x.by ? "border-left:5px solid " + PCOL[x.by] : "" }, h("div", { class: "stxt" }, x.text, h("span", { class: "swho" }, x.by ? [pdot(x.by), plabel(x.by) + (day ? " · " + day : "")] : "nobody yet")),
+          !x.by ? h("button", { class: "btn sm", onclick: () => xClaim(x) }, "I'll make it") : mine ? h("button", { class: "btn quiet sm", onclick: () => xUnclaim(x) }, "Let it go") : null,
+          xDelBtn(x, () => (x.by ? store.deleteTodo(xBakeTodo(x)) : null))); })) : h("p", { class: "note", style: "margin-top:10px" }, "Nothing on the list yet."));
+  }
+  function xListPane(kind, hint, placeholder, doneWord) {
+    const items = xOf(kind).sort((a, b) => (!!a.done - !!b.done));
+    return h("div", {}, h("p", { class: "note" }, hint), xAddRow(kind, placeholder),
+      items.length ? h("div", { class: "list", style: "margin-top:10px" }, items.map(x => { const done = !!x.done;
+        const row = h("div", { class: "li shoprow" + (done ? " done" : ""), role: "checkbox", "aria-checked": done ? "true" : "false" }, h("div", { class: "chk" + (done ? " on" : "") }, done ? "✓" : ""),
+          h("div", { class: "stxt" }, x.text, h("span", { class: "swho" }, x.from && R.people[x.from] ? [pdot(x.from), "from " + plabel(x.from)] : null, done ? " · " + doneWord : null)), xDelBtn(x));
+        row.addEventListener("click", async (e) => { if (e.target.closest("button")) return; await store.writeXmas(Object.assign({}, x, { done: !done })); refreshXmas(true); }); return row; })) : h("p", { class: "note", style: "margin-top:10px" }, "Nothing on the list yet."));
+  }
+  const xPane = () => S._xtab === "santa" ? xSantaPane() : S._xtab === "bake" ? xBakePane() : S._xtab === "movies" ? xListPane("movie", "Christmas movies to watch together. Tap one when it has been watched.", "e.g. Home Alone", "watched") : S._xtab === "acts" ? xListPane("wish", "What you wish to do this Christmas vacation. Tap one when it has been done.", "e.g. skating on Beaver Lake", "done") : xPlanPane();
+  // repaint the open 🎄 sheet; a half-typed line is left alone unless we just saved (force)
+  function refreshXmas(force) { if (!xmasOpen) return; const box = document.getElementById("xpane"); if (!box) return; const inp = box.querySelector(".xin"); if (!force && inp && (inp.value || document.activeElement === inp)) return; box.innerHTML = ""; box.appendChild(xPane()); }
+  function xmasSheet(tab) {
+    if (typeof tab === "string") S._xtab = tab; if (!S._xtab) S._xtab = "plan";
+    const tabs = h("div", { class: "tabs seg xtabs", style: "--n:" + XTABS.length });
+    for (const [k, l] of XTABS) { const b = h("button", { class: S._xtab === k ? "on" : "", onclick: () => { S._xtab = k; for (const c of tabs.children) c.className = ""; b.className = "on"; refreshXmas(true); } }, l); tabs.appendChild(b); }
+    sheet(h("h3", {}, "🎄 Vatra Christmas"), tabs, h("div", { id: "xpane" }, xPane())); xmasOpen = true;
+  }
   // ---------- 🏋️ Gym (Mama, 15 Nov 17:00-17:05) ----------
   // Everyone but Maya logs visits (one per day, optional note). Sofia and Corvin: per week (Sun to Sat), 4+ visits = Mama pays,
   // 3 = they pay half the week, fewer = they pay the week. A week is the monthly fee / 4. Mama and Tata just log.
@@ -2030,12 +2190,14 @@
     const app = $("#app"); app.innerHTML = ""; document.body.classList.remove("pinkday");
     document.body.classList.toggle("board", isBoard());
     applyText();
+    document.documentElement.toggleAttribute("data-xmas", xmasOn());
     const ZM = zoomNow(); $("#app").style.zoom = ""; $("#sheet").style.zoom = ZM === 1 ? "" : ZM; // the top bar stays normal size so it fits; the content below is enlarged
     if (!S.me) { app.appendChild(whoScreen()); return; }
     app.appendChild(topbar());
     const body = h("div", { class: "body" }); if (ZM !== 1) body.style.zoom = ZM;
     const main = h("div", { class: "main" });
     if (S.dbState === "none") main.appendChild(h("div", { class: "banner" }, "Not connected to the shared board: check the internet, then reopen Vatra. Working locally for now."));
+    if (S.week && (S.tab === "tonight" || S.tab === "mine")) { const xb = xBanner(); if (xb) main.appendChild(xb); }
     if (!S.week) main.appendChild(h("div", { class: "note" }, "Loading this week…"));
     else if (S.tab === "tonight") tonight(main);
     else if (S.tab === "mine" && !isBoard()) mine(main);
@@ -2078,6 +2240,7 @@
     const acts = h("div", { class: "topbtns" }, me,
       /* 🙋 Ask left the top bar: ➕ To-do has a "Counts as a job" switch instead (Mama, 11 Nov 13:56) */
       h("button", { class: "ibtn lbl" + (u ? " shopurg" : ""), title: "Shopping list", onclick: shopSheet }, u ? "🛒 Shop " + u + "!" : "🛒 Shop"),
+      h("button", { class: "ibtn xmasbtn", title: "Christmas: plan, letters to Santa, baking, movies, activities", onclick: () => xmasSheet() }, "🎄"),
       isBoard() ? null : h("button", { class: "ibtn aa", title: "Text size · " + Math.round(zoomNow() * 100) + "%", onclick: zoomNext }, "Aa"),
       h("button", { class: "ibtn", title: themeNow() === "dark" ? "Light mode" : "Dark mode", onclick: themeNext }, themeNow() === "dark" ? "☀️" : "🌙"));
     // ⋯ menu removed (Mama, 8 Nov 01:51): no Ideas / Rewards / Import on screen; text size is set per person (TEXT_SIZE)
@@ -2715,7 +2878,7 @@
 
   // ---------- sheets ----------
   function sheet(...kids) { S.sheetKeep = false; const s = $("#sheet"); s.innerHTML = ""; for (const k of kids) if (k) s.appendChild(k); /* one floating ✕ Close, outside the scrolling sheet so it never scrolls away (Mama, 8 Nov 11:25) */ let fab = $("#sheetfab"); if (!fab) { fab = h("button", { id: "sheetfab", class: "btn", onclick: closeSheet, "aria-label": "Close" }, "✕ Close"); $("#sheetbg").appendChild(fab); } s.scrollTop = 0; $("#sheetbg").classList.add("on"); }
-  function closeSheet() { shopOpen = false; S._chefSheet = null; S._mealChange = false; rewardOpen = false; S.sheetKeep = false; $("#sheetbg").classList.remove("on"); }
+  function closeSheet() { shopOpen = false; xmasOpen = false; S._chefSheet = null; S._mealChange = false; rewardOpen = false; S.sheetKeep = false; $("#sheetbg").classList.remove("on"); }
   $("#sheetbg").addEventListener("click", (e) => { if (e.target.id === "sheetbg" && !S.sheetKeep) closeSheet(); });
   if (window.visualViewport) { const fit = () => { const sh = $("#sheet"); if (sh) sh.style.maxHeight = Math.round(window.visualViewport.height * 0.9) + "px"; }; window.visualViewport.addEventListener("resize", fit); fit(); }
   function sheetFor(a) {

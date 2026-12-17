@@ -1,6 +1,6 @@
 // Vatra rule pack v1.1 - the household's rules as data. The engine never hardcodes a name.
 window.VATRA_RULES = {
-  version: "1.20",
+  version: "1.21",
   house: "Vatra",
   tz: "America/Toronto",
   epochMonday: "2026-11-09",
@@ -42,7 +42,9 @@ window.VATRA_RULES = {
   std: { cook: 60, souschef: 15, dishes: 30, finisher: 30, arrival: 5, roomReset: 10, garbage: 5, dishPrep: 10, supplements: 10,
     grandparents: 30, wash: 15, fold: 15, deliver: 15, deepBath: 30, ensuite: 30, vacuum: 15, floors: 15, kitchenWeekly: 60,
     fridge: 30, plants: 5, binsOut: 5, binsBack: 5, shop: 120, admin: 60, review: 30, roomDeep: 30, filing: 5, menu: 0,
-    sheets: 20, towels: 20, monthly2: 30, monthly4: 30, windows: 30, car: 30, cubbies: 15, filters: 5, roomDeclutter: 30 },
+    sheets: 20, towels: 20, monthly2: 30, monthly4: 30, windows: 30, car: 30, cubbies: 15, filters: 5, roomDeclutter: 30,
+    // 🎄 Christmas edition, 17 to 24 Dec 2026 (Mama, 16 Dec)
+    xAdi: 90, xKitchen: 90, xBath: 60, xDining: 90, xEntry: 45, xVacFloors: 45, xEnsuite: 45, xRoomFloors: 20, xShop: 120, xLight: 15 },
   zoneDayMinutes: 10,
   // own jobs that now count on the ledger at their standard (Maya did more than it showed)
   ownCount: ["arrival", "roomReset", "roomDeep", "filing", "sheets", "roomDeclutter"],
@@ -63,6 +65,18 @@ window.VATRA_RULES = {
   },
   // Definitions of done, shown on long-press
   dod: {
+    // 🎄 Christmas edition (Mama, 16 Dec 2026)
+    xAdi: "Drive to Adi and bring everything of yours home. Tomorrow it gets fitted into your room.",
+    xKitchen: "In pairs. Declutter first: every drawer and cupboard emptied, wiped, only what we use goes back, one box out. Then deep clean: cupboard fronts, backsplash, oven and stove, hood, microwave, fridge, sink, floor.",
+    xBath: "In pairs. Declutter first: bathroom closet and medicine cabinet emptied, expired and unused out, wiped, back in order. Then deep clean: toilet in and out, tub and shower, tiles, mirror, floor, restock.",
+    xDining: "In pairs. Declutter first: the dining room vitrine and drawers, the coat closet and the storage closet. Then deep clean: dining table and chairs, hallways on both floors, shelves and frames dusted.",
+    xEntry: "In pairs. Declutter first: shoes, cubbies, mirror shelf, paper box; out-of-season and strays out. Then deep clean both entryways.",
+    xVacFloors: "In pairs, after the entryways: vacuum all floors, carpets and both flights of stairs, then wash the hard floors. Not Mama and Tata's room: Tata does that one.",
+    xEnsuite: "Mama's bathroom, full deep clean: toilet, shower, sink, mirror, floor, shelves wiped.",
+    xRoomFloors: "Mama and Tata's room: vacuum, under the bed too, then wash the floor.",
+    xShop: "The Christmas food shop, from the 🛒 list: everything for the baking and cooking on the 22nd and 23rd. Tick each item Bought.",
+    xLight: "A last light pass in pairs on the morning of the 24th: surfaces wiped, floors quick, bathroom guest-ready, nothing lying around.",
+    grooming: "Morning of the 24th: shower, hair, nails, clothes for the evening chosen and ready.",
     cook: "Tata is the chef. Anyone willing can take a night with I'll cook; they get the minutes, Tata doesn't, and it's logged. Tap Done once dinner is served: done by 8 pm counts as the cook's on-time night (pink screen, 🔥 streak, weekly reward).",
     arrival: "Coat and shoes in their places, bag unpacked, mail and papers into the paper box, containers and utensils in the dishwasher, clothes sorted: dirty in the laundry basket, clean on hangers or in drawers.",
     souschef: "Help Tata cook. Optional: pass with one tap, no penalty.",
@@ -116,6 +130,17 @@ window.VATRA_RULES = {
   },
   // One-line "what to do", shown on the tile itself. Full definition stays on long-press.
   short: {
+    xAdi: "Drive to Adi, bring everything of yours home.",
+    xKitchen: "Pair job. Declutter drawers and cupboards, then deep clean the kitchen.",
+    xBath: "Pair job. Declutter the bathroom closet and cabinet, then deep clean the bathroom.",
+    xDining: "Pair job. Declutter the vitrine and drawers and the coat and storage closets, then deep clean dining + hallways.",
+    xEntry: "Pair job. Declutter shoes and cubbies, then deep clean both entryways.",
+    xVacFloors: "Pair job. Vacuum everything, then wash the floors. Not Mama and Tata's room.",
+    xEnsuite: "Mama's bathroom, full deep clean.",
+    xRoomFloors: "Our room: vacuum, then wash the floor.",
+    xShop: "Christmas food shop from the 🛒 list.",
+    xLight: "Pair job. Last light pass: surfaces, floors quick, bathroom guest-ready.",
+    grooming: "Shower, hair, nails, clothes for the evening ready.",
     cook: "Tata is the chef. Tap Done by 8 pm. Someone else willing tonight? Tap I'll cook.",
     souschef: "Help Tata cook. Pass if you can't.",
     dishes: "After dinner: pick up and clear the table, scrape, load and run the dishwasher, wash pots, leftovers away, kitchen garbage out.",
