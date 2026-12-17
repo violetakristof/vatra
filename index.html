@@ -440,9 +440,9 @@
   @keyframes elfshadow { 0%, 100% { transform:scale(1); opacity:1; } 50% { transform:scale(.7); opacity:.5; } } @keyframes elfstar { 0% { transform:scale(0) rotate(0); opacity:0; } 50% { transform:scale(1.25) rotate(90deg); opacity:1; } 100% { transform:scale(0) rotate(180deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #xsnow, .xlights i, .elf *, .elf-hop { animation:none !important; } :root[data-xmas] #xsnow { display:none; } }
 </style>
-<script src="./rules.js?v=1795431000"></script>
-<script src="./engine.js?v=1795431000"></script>
-<script>window.VATRA_BUILD="1795431000";</script>
+<script src="./rules.js?v=1795432000"></script>
+<script src="./engine.js?v=1795432000"></script>
+<script>window.VATRA_BUILD="1795432000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -618,7 +618,8 @@
     }
     if (wk === XW2) list = list.filter(a => !(a.chore === "shop" && !S.done[a.id])); // the week's shop is the Christmas food shop on Mon 21 (the usual Costco would fall on 25 / 26 Dec)
     // --- span jobs, by start day (ids keep the 14 Dec prefix for the ones that start that week) ---
-    span(T(XW1, "adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17" }));
+    // Maya's drive to Adi is Thu 17 only: Adi comes on Saturday and her things must be cleared by then (Mama, 16 Dec 21:25)
+    if (wk === XW1) list.push(T(XW1, "adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17", note: "today only" }));
     for (const p of R.order) if (p !== "Tata") span(T(XW1, "decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-17", minutes: 30, note: p === "Maya" ? "fit in everything from Adi" : undefined })); // starts Thu 17 (Mama, 16 Dec 21:17)
     pair(XW1, "kitchen", XPAIR.A, { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }).forEach(span);
     pair(XW1, "bath", XPAIR.B, { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }).forEach(span);
@@ -1885,7 +1886,7 @@
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
   const xmasOn = () => (S.settings || {}).xmas !== false;
   const XDAYS = [
-    ["2026-12-17", "Room declutter opens, everyone. Maya: also drive to Adi and bring everything home."],
+    ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Pair jobs open. Mama + Sofia: kitchen. Maya + Corvin: bathroom + closet. Afternoon: the tree and the wreath."],
     ["2026-12-20", "More jobs open. Mama + Sofia: dining + hallways, vitrine and drawers, closets. Maya + Corvin: entryways + cubbies, then vacuum + floors. Tata: en-suite, then our room's floors."],
