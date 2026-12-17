@@ -466,9 +466,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795441000"></script>
-<script src="./engine.js?v=1795441000"></script>
-<script>window.VATRA_BUILD="1795441000";</script>
+<script src="./rules.js?v=1795442000"></script>
+<script src="./engine.js?v=1795442000"></script>
+<script>window.VATRA_BUILD="1795442000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -632,7 +632,7 @@
   function xmasPlan(wkDoc, list) {
     const wk = wkDoc.week, nm = (p) => (R.people[p] || { label: p }).label;
     const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, week: wk, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
-    // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 21:36: dining Sofia + Mama
+    // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 17 Dec 00:33: dining Mama + Maya (Maya stores some of the clothes she brings from Adi there, hers to organize)
     // pairs (Mama, 16 Dec 21:29): the job belongs to ONE person; the other one of the pair can assist or spot-check if they want (🤲 Helped in the long-press)
     const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, note: nm(mate) + " can assist or spot-check" }));
     // a span job: opens on o.date, due Mon 21; returned only for the week view it currently lives in
@@ -652,7 +652,7 @@
     span(one(XW1, "kitchen", "Maya", "Tata", { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }));
     span(one(XW1, "bath", "Corvin", "Sofia", { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
     { const sun = "2026-12-20";
-      span(one(XW2, "dining", "Sofia", "Mama", { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
+      span(one(XW2, "dining", "Mama", "Maya", { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
       span(one(XW2, "entry", "Mama", "Corvin", { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
       span(Object.assign(one(XW2, "vacfloors", "Corvin", "Mama", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
@@ -1922,7 +1922,7 @@
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
     ["2026-12-18", "Keep going on your room."],
     ["2026-12-19", "Opens today. Maya: kitchen (Tata can assist). Corvin: bathroom + closet (Sofia can assist). Afternoon: the tree and the wreath."],
-    ["2026-12-20", "Opens today. Sofia: dining + hallways, vitrine and drawers, closets (Mama can assist). Mama: entryways + cubbies (Corvin can assist). Corvin: vacuum + floors after the entryways (Mama can assist). Tata: en-suite, then our room's floors."],
+    ["2026-12-20", "Opens today. Mama: dining + hallways, vitrine and drawers, closets (Maya can assist), and entryways + cubbies (Corvin can assist). Corvin: vacuum + floors after the entryways (Mama can assist). Tata: en-suite, then our room's floors."],
     ["2026-12-21", "Last day for every declutter and deep-clean job. Tata: Christmas food shopping. Sheets + Towels."],
     ["2026-12-22", "Baking + cooking. Your prăjitură is on your To-do."],
     ["2026-12-23", "Baking + cooking. Your prăjitură is on your To-do."],
