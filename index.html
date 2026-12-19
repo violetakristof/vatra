@@ -385,6 +385,7 @@
   .xday { align-items:flex-start; } .xday .n { font-weight:700; font-size:14px; } .xday .s { font-size:15px; color:var(--ink); line-height:1.35; margin-top:2px; } .xday.past { opacity:.5; } .xday.now { border-color:var(--green); border-width:2.5px; background:var(--greenbg); }
   .xletter { background:var(--card); border:1.5px solid var(--line); border-left-width:6px; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
   .xletter .xtext { white-space:pre-wrap; font-size:16px; line-height:1.45; -webkit-user-select:text; user-select:text; }
+  .xpair { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 2px; align-items:center; } .xpair span { font-size:13px; font-weight:700; line-height:1; padding:4px 8px; border-radius:999px; white-space:nowrap; } .xpair .po { color:#fff; } .xpair .pm { border:2px dashed; color:var(--ink); background:transparent; padding:2px 7px; } .xwho .xpair { flex-direction:column; align-items:flex-end; margin:0; }
   .xown { cursor:pointer; gap:10px; } .xown .n { font-weight:700; font-size:15px; line-height:1.25; } .xown .s { font-size:12px; color:var(--mute); margin-top:2px; } .xown .xwho { flex:0 0 auto; display:flex; align-items:center; gap:5px; font-weight:700; font-size:15px; } .xown.done { opacity:.6; }
   .xbake { gap:10px; } .xbake .stxt { flex:1 1 auto; min-width:0; font-size:17px; font-weight:600; line-height:1.25; } .xbake .swho { display:block; font-size:13px; font-weight:500; color:var(--mute); margin-top:1px; } .xbake .more { flex:0 0 auto; border:none; background:none; font-size:18px; color:var(--mute); padding:0 4px; }
   /* ‹ day › bar on Tonight and the Board (Mama, 16 Dec 21:00) */
@@ -467,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795690000"></script>
-<script src="./engine.js?v=1795690000"></script>
-<script>window.VATRA_BUILD="1795690000";</script>
+<script src="./rules.js?v=1795691000"></script>
+<script src="./engine.js?v=1795691000"></script>
+<script>window.VATRA_BUILD="1795691000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -636,6 +637,11 @@
   const xmasKey = (wkDoc) => wkDoc.assignments.filter(a => a.window === "wknd" && !a.date && S.done[a.id]).map(a => a.id).join(",") + "|" + (wkDoc.week === XW2 ? xTowels() : "") + "|" + S.today + "|" + Object.keys(S.done).filter(k => k.includes("#x:")).map(k => k + JSON.stringify(S.done[k])).join(",") + "|" + JSON.stringify(xCustom());
   // which day(s) a tile belongs to, for views of another day: a span job shows on every day it is (or will be) open, or the day it was done
   const tileOnDay = (a, d) => !a.span ? a.date === d : S.done[a.id] ? a.date === d : S.today > a.due ? d === a.due : (d >= a.from && d <= a.due && d >= S.today);
+  // pairs shown on the tile (Mama, 19 Dec 15:34: "for each tile done in pairs put both people with some visual way for owner"):
+  // ★ filled pill = the owner (ticks it, gets the minutes), outlined pill = the partner (can assist or spot-check)
+  const xMate = (a) => !a.mate ? null : effPerson(a) === a.mate ? (a.person !== a.mate ? a.person : null) : a.mate;
+  function xPairEl(a) { const o = effPerson(a), m = xMate(a); if (!m) return null;
+    return h("div", { class: "xpair" }, h("span", { class: "po", style: "background:" + (PCOL[o] || "var(--mute)") }, "★ " + plabel(o)), h("span", { class: "pm", style: "border-color:" + (PCOL[m] || "var(--mute)") }, "+ " + plabel(m))); }
   const xWkOf = (d) => d <= XSAT ? XW1 : XW2;
   const xDD = (d) => E.dow(d) + " " + Number(d.slice(8));
   // every Christmas job, whichever week view it lives in (a.week). xmasPlan picks the ones for its week.
@@ -644,7 +650,7 @@
     const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
     // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 17 Dec 00:33: dining Mama + Maya (Maya stores some of the clothes she brings from Adi there, hers to organize); 00:34: entryways Sofia + Corvin
     // pairs (Mama, 16 Dec 21:29): the job belongs to ONE person; the other one of the pair can assist or spot-check if they want (🤲 Helped in the long-press)
-    const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, note: nm(mate) + " can assist or spot-check" }));
+    const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, mate }));
     const keep = (t) => { if (xDropped(t.id)) { if (withDropped) out.push(Object.assign(t, { dropped: true, week: xWkOf(t.date) })); return false; } return true; };
     // a span job: opens on its start day, open until its last day (Mon 21 unless Mama moved it). Through Sat 19 an open one sits in the
     // 14 Dec view (Sunday's ones too, so they can be seen and reassigned early), after that in the 21 Dec view; a done one in the week it was done.
@@ -1191,6 +1197,7 @@
     if (!el || !a) return el;
     const f = freqOf(a); el.classList.add("fx-" + f.k); if (a.xmas) el.classList.add("xm");
     const anchor = el.querySelector(".n") || el.querySelector(".k");
+    { const pe = a.mate ? xPairEl(a) : null; if (pe && anchor && anchor.parentNode) anchor.parentNode.insertBefore(pe, anchor.nextSibling); }
     // frequency text dropped, the colour stripe says it (Mama, 7 Nov 21:15); asks keep theirs ("🎁 Earn it · by …")
     const tag = a.ask ? h("div", { class: "ftag " + f.k }, f.t) : h("span", { style: "display:none" });
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(tag, anchor.nextSibling); else el.prepend(tag);
@@ -1988,10 +1995,10 @@
   function xLine(a) {
     const p = effPerson(a), done = !!(S.done[a.id] && !S.done[a.id].deleted), late = !done && (a.span ? a.due : a.date) < S.today;
     const when = a.span ? (a.from === a.due ? xDD(a.due) + " only" : (late ? "was due " + xDD(a.due) : (a.from > S.today ? "opens " + xDD(a.from) + " · " : "open · ") + "until " + xDD(a.due))) : xDD(a.date);
-    const helper = a.note && /can assist/.test(a.note) ? a.note.split(" · ").find(x => /can assist/.test(x)).replace(" or spot-check", "") : "";
+    const helper = "", pe = xPairEl(a);
     const row = h("div", { class: "li xown" + (done ? " done" : ""), style: "border-left:6px solid " + (PCOL[p] || "var(--line)") },
       h("div", {}, h("div", { class: "n" }, (done ? "🎁 " : late ? "🔴 " : "") + a.label + (a.custom ? " ✚" : "")), h("div", { class: "s" }, [when, helper, a.moved ? "moved" : "", S.done[a.id + ":override"] ? "reassigned" : "", a.minutes ? "~" + a.minutes + " min" : ""].filter(Boolean).join(" · "))),
-      h("div", { class: "xwho" }, pdot(p), plabel(p)));
+      pe ? h("div", { class: "xwho" }, pe) : h("div", { class: "xwho" }, pdot(p), plabel(p)));
     const open = () => { xmasOpen = false; isMgr() ? xJobSheet(a) : sheetFor(a); };
     row.addEventListener("click", open); longPress(row, open); return row;
   }
@@ -2035,7 +2042,8 @@
     const cur = effPerson(a), mv = xMove(a.id), back = () => xmasSheet("plan");
     const writeMove = async (o) => { const id = a.id + ":xdate"; await store.writeDone(id, Object.assign({ id, xdate: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }, o)); back(); };
     const kids = [h("h3", {}, a.label), h("p", { class: "note" }, a.span ? (a.from === a.due ? xDD(a.due) + " only" : "Opens " + xDD(a.from) + " · any day until " + xDD(a.due)) : xDD(a.date))];
-    kids.push(h("div", { class: "label" }, "Who"), h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); back(); } }, R.people[p].label))));
+    if (xMate(a)) kids.push(xPairEl(a), h("p", { class: "note" }, "★ = owner: ticks it and gets the minutes. + = partner: can assist or spot-check."));
+    kids.push(h("div", { class: "label" }, a.mate ? "Owner" : "Who"), h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); back(); } }, R.people[p].label))));
     if (S.done[a.id + ":override"]) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":override"); back(); } }, "Back to " + plabel(a.person)));
     if (a.span) {
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Opens"), xDayChips(a.from, (d) => writeMove({ from: d, due: d > a.due ? d : a.due })));
@@ -3413,6 +3421,7 @@
       kids.push(h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); closeSheet(); } }, R.people[p].label))));
       if (S.done[a.id + ":override"]) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":override"); closeSheet(); } }, "Back to " + R.people[a.person].label));
     }
+    if (a.mate && xMate(a)) kids.push(xPairEl(a), h("p", { class: "note" }, "★ = owner: ticks it and gets the minutes. + = partner: can assist or spot-check."));
     kids.push(h("p", {}, R.dod[tk(a)] || ""));
     if (messArea(a) && !a.carried && (a.kind === "zone" || a.date === S.today)) { const mb = messBtn(a); if (mb) { mb.className = "btn quiet"; kids.push(mb); } }
     if (isMgr() && !a.ask && a.chore) kids.push(h("button", { class: "btn quiet sm", onclick: () => textSheet(a) }, "✎ Edit description"));
