@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795693000"></script>
-<script src="./engine.js?v=1795693000"></script>
-<script>window.VATRA_BUILD="1795693000";</script>
+<script src="./rules.js?v=1795694000"></script>
+<script src="./engine.js?v=1795694000"></script>
+<script>window.VATRA_BUILD="1795694000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -688,6 +688,8 @@
       if (x.until && x.until !== x.day) span(t, x.until); else day1(t); }
     // partner set or changed by Mama from the master list (19 Dec 16:27: "it should be possible to add another person (secondary)")
     for (const t of out) { const r = xRec(t.id + ":xmate"); if (r && !t.own) t.mate = r.mate || undefined; }
+    // name changed by Mama from the master list (19 Dec 16:30: "it should be possible to edit titles of tasks")
+    for (const t of out) { const r = xRec(t.id + ":xname"); t.baseLabel = t.label; if (r && r.text) { t.label = r.text; t.renamed = true; } }
     return out;
   }
   function xmasPlan(wkDoc, list) {
@@ -2045,7 +2047,15 @@
   function xJobSheet(a) {
     const cur = effPerson(a), mv = xMove(a.id), back = () => xmasSheet("plan");
     const writeMove = async (o) => { const id = a.id + ":xdate"; await store.writeDone(id, Object.assign({ id, xdate: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }, o)); back(); };
-    const kids = [h("h3", {}, a.label), h("p", { class: "note" }, a.span ? (a.from === a.due ? xDD(a.due) + " only" : "Opens " + xDD(a.from) + " · any day until " + xDD(a.due)) : xDD(a.date))];
+    const nameIn = h("input", { class: "xin xname", type: "text", value: a.label, autocomplete: "off", style: "flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" });
+    const saveName = async () => { const t = nameIn.value.trim(); if (!t || t === a.label) return;
+      if (a.custom) { const x = S.xmas.find(y => y.id === a.custom); if (x) await store.writeXmas(Object.assign({}, x, { text: t })); render(); }
+      else { const id = a.id + ":xname"; if (t === a.baseLabel) await store.deleteDone(id); else await store.writeDone(id, { id, xname: true, tile: a.id, text: t, label: t, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); }
+      back(); };
+    nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter") saveName(); });
+    const kids = [h("div", { class: "label" }, "Name"), h("div", { style: "display:flex;gap:8px;align-items:center" }, nameIn, h("button", { class: "btn sm", onclick: saveName }, "Save")),
+      a.renamed && !a.custom ? h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xname"); back(); } }, "Back to \"" + a.baseLabel + "\"") : null,
+      h("p", { class: "note" }, a.span ? (a.from === a.due ? xDD(a.due) + " only" : "Opens " + xDD(a.from) + " · any day until " + xDD(a.due)) : xDD(a.date))];
     if (xMate(a)) kids.push(xPairEl(a), h("p", { class: "note" }, "★ = owner: ticks it and gets the minutes. + = partner: can assist or spot-check."));
     kids.push(h("div", { class: "label" }, a.mate ? "Owner" : "Who"), h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); back(); } }, R.people[p].label))));
     if (S.done[a.id + ":override"]) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":override"); back(); } }, "Back to " + plabel(a.person)));
