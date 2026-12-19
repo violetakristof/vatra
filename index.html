@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795692000"></script>
-<script src="./engine.js?v=1795692000"></script>
-<script>window.VATRA_BUILD="1795692000";</script>
+<script src="./rules.js?v=1795693000"></script>
+<script src="./engine.js?v=1795693000"></script>
+<script>window.VATRA_BUILD="1795693000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -684,8 +684,10 @@
     day1(one(XW2, "light:B", "Maya", "Corvin", { chore: "xLight", label: "Light pass · bathroom + entryways", date: XEVE }));
     for (const p of R.order) day1(T(XW2, "groom:" + p, { kind: "own", own: true, counts: false, chore: "grooming", label: "Grooming · this morning", person: p, date: XEVE, minutes: 0 }));
     // jobs Mama added from the master list: one day, or open from one day until another
-    for (const x of xCustom()) { const t = T(XW2, "job:" + x.id, { chore: "xCustom", label: x.text, person: x.who, date: x.day, minutes: x.minutes || 0, custom: x.id });
+    for (const x of xCustom()) { const t = T(XW2, "job:" + x.id, { chore: "xCustom", label: x.text, person: x.who, mate: x.mate || undefined, date: x.day, minutes: x.minutes || 0, custom: x.id });
       if (x.until && x.until !== x.day) span(t, x.until); else day1(t); }
+    // partner set or changed by Mama from the master list (19 Dec 16:27: "it should be possible to add another person (secondary)")
+    for (const t of out) { const r = xRec(t.id + ":xmate"); if (r && !t.own) t.mate = r.mate || undefined; }
     return out;
   }
   function xmasPlan(wkDoc, list) {
@@ -2047,6 +2049,10 @@
     if (xMate(a)) kids.push(xPairEl(a), h("p", { class: "note" }, "★ = owner: ticks it and gets the minutes. + = partner: can assist or spot-check."));
     kids.push(h("div", { class: "label" }, a.mate ? "Owner" : "Who"), h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); back(); } }, R.people[p].label))));
     if (S.done[a.id + ":override"]) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":override"); back(); } }, "Back to " + plabel(a.person)));
+    if (!a.own) { const pm = xMate(a), id = a.id + ":xmate";
+      const setMate = async (p) => { if ((p || null) !== (pm || null)) await store.writeDone(id, { id, xmate: true, tile: a.id, label: a.label, mate: p || null, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); back(); };
+      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Partner (optional)"), h("div", { class: "pick" }, h("button", { class: !pm ? "on" : "", onclick: () => setMate(null) }, "None"), R.order.filter(p => p !== cur).map(p => h("button", { class: p === pm ? "on" : "", onclick: () => setMate(p) }, R.people[p].label))));
+      if (xRec(id) && !a.custom) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(id); back(); } }, "Back to the planned partner")); }
     if (a.span) {
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Opens"), xDayChips(a.from, (d) => writeMove({ from: d, due: d > a.due ? d : a.due })));
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Done by"), xDayChips(a.due, (d) => writeMove({ from: a.from > d ? d : a.from, due: d })));
@@ -2061,12 +2067,14 @@
     sheet(...kids); S.sheetKeep = true;
   }
   function xAddJobSheet() {
-    const f = { who: "Mama", day: xDaysLeft()[0], until: null, minutes: 30 };
+    const f = { who: "Mama", mate: null, day: xDaysLeft()[0], until: null, minutes: 30 };
     const inp = h("input", { class: "xin", type: "text", placeholder: "What needs doing", autocomplete: "off", style: "width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" });
     const box = h("div", {});
     const draw = () => { box.innerHTML = "";
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Who"));
-      box.appendChild(h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === f.who ? "on" : "", onclick: () => { f.who = p; draw(); } }, R.people[p].label))));
+      box.appendChild(h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === f.who ? "on" : "", onclick: () => { f.who = p; if (f.mate === p) f.mate = null; draw(); } }, R.people[p].label))));
+      box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Partner (optional) · can assist or spot-check, no minutes"));
+      box.appendChild(h("div", { class: "pick" }, h("button", { class: !f.mate ? "on" : "", onclick: () => { f.mate = null; draw(); } }, "None"), R.order.filter(p => p !== f.who).map(p => h("button", { class: p === f.mate ? "on" : "", onclick: () => { f.mate = p; draw(); } }, R.people[p].label))));
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Day"));
       box.appendChild(xDayChips(f.day, (d) => { f.day = d; if (f.until && f.until <= d) f.until = null; draw(); }));
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Can be done until (optional)"));
@@ -2076,7 +2084,7 @@
     draw();
     sheet(h("h3", {}, "➕ Add a Christmas job"), inp, box,
       h("button", { class: "btn", style: "margin-top:14px", onclick: async () => { const text = inp.value.trim(); if (!text) { inp.focus(); return; }
-        await store.writeXmas({ id: "xmas_job_" + Date.now(), xmas: true, kind: "job", text, who: f.who, day: f.day, until: f.until || null, minutes: f.minutes, from: S.me, at: new Date().toISOString() }); render(); xmasSheet("plan"); } }, "Add"),
+        await store.writeXmas({ id: "xmas_job_" + Date.now(), xmas: true, kind: "job", text, who: f.who, mate: f.mate || null, day: f.day, until: f.until || null, minutes: f.minutes, from: S.me, at: new Date().toISOString() }); render(); xmasSheet("plan"); } }, "Add"),
       h("button", { class: "btn quiet", onclick: () => xmasSheet("plan") }, "Back to the list"));
     S.sheetKeep = true;
   }
