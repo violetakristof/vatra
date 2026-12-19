@@ -467,9 +467,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795443000"></script>
-<script src="./engine.js?v=1795443000"></script>
-<script>window.VATRA_BUILD="1795443000";</script>
+<script src="./rules.js?v=1795690000"></script>
+<script src="./engine.js?v=1795690000"></script>
+<script>window.VATRA_BUILD="1795690000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -625,30 +625,38 @@
   // every declutter and deep-clean job opens on its start day and stays open, never late, until Mon 21 (XDUE), the day before baking.
   // A span tile carries a rolling date: its start day before it opens, then today while open, then the day it was done. It counts
   // for pink only on Mon 21. It lives in one week view at a time: the 14 Dec week through Sat 19, then the 21 Dec week (same id).
-  const XDUE = "2026-12-21", XSAT = "2026-12-19";
+  const XDUE = "2026-12-21", XSAT = "2026-12-19", XEVE = "2026-12-24";
   const xDoneDate = (id) => { const d = S.done[id]; return d && !d.deleted && d.date ? d.date : null; };
-  const xmasKey = (wkDoc) => wkDoc.assignments.filter(a => a.window === "wknd" && !a.date && S.done[a.id]).map(a => a.id).join(",") + "|" + (wkDoc.week === XW2 ? xTowels() : "") + "|" + S.today + "|" + Object.keys(S.done).filter(k => k.includes("#x:")).map(k => k + (S.done[k].date || "")).join(",");
+  // Mama's changes from the master list (19 Dec 2026, "a master list that I can access every day and reassign, reschedule etc"):
+  // {tile id}:xdate = new day(s) (from / due for span jobs, day for one-day jobs) · {tile id}:xdrop = taken off the plan
+  // · todos kind "job" = jobs Mama added. Owners use the usual :override record. None of these carry a person or minutes.
+  const xRec = (k) => { const d = S.done[k]; return d && !d.deleted ? d : null; };
+  const xMove = (id) => xRec(id + ":xdate"), xDropped = (id) => !!xRec(id + ":xdrop");
+  const xCustom = () => (S.xmas || []).filter(x => x.kind === "job" && !x.deleted);
+  const xmasKey = (wkDoc) => wkDoc.assignments.filter(a => a.window === "wknd" && !a.date && S.done[a.id]).map(a => a.id).join(",") + "|" + (wkDoc.week === XW2 ? xTowels() : "") + "|" + S.today + "|" + Object.keys(S.done).filter(k => k.includes("#x:")).map(k => k + JSON.stringify(S.done[k])).join(",") + "|" + JSON.stringify(xCustom());
   // which day(s) a tile belongs to, for views of another day: a span job shows on every day it is (or will be) open, or the day it was done
   const tileOnDay = (a, d) => !a.span ? a.date === d : S.done[a.id] ? a.date === d : S.today > a.due ? d === a.due : (d >= a.from && d <= a.due && d >= S.today);
-  function xmasPlan(wkDoc, list) {
-    const wk = wkDoc.week, nm = (p) => (R.people[p] || { label: p }).label;
-    const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, week: wk, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
+  const xWkOf = (d) => d <= XSAT ? XW1 : XW2;
+  const xDD = (d) => E.dow(d) + " " + Number(d.slice(8));
+  // every Christmas job, whichever week view it lives in (a.week). xmasPlan picks the ones for its week.
+  function xAll(withDropped) {
+    const nm = (p) => (R.people[p] || { label: p }).label, out = [];
+    const T = (idWk, key, o) => Object.assign({ id: idWk + "#x:" + key, kind: "weekly", due: o.date, minutes: R.std[o.chore] || 0, xmas: true }, o);
     // owners and helpers set by Mama, 16 Dec 21:32: kitchen Maya + Tata, 21:35: bathroom Corvin + Sofia, entryways Mama + Corvin (vacuum + floors stays Corvin, after the entryways); 17 Dec 00:33: dining Mama + Maya (Maya stores some of the clothes she brings from Adi there, hers to organize); 00:34: entryways Sofia + Corvin
     // pairs (Mama, 16 Dec 21:29): the job belongs to ONE person; the other one of the pair can assist or spot-check if they want (🤲 Helped in the long-press)
     const one = (idWk, key, owner, mate, o) => T(idWk, key, Object.assign({}, o, { person: owner, note: nm(mate) + " can assist or spot-check" }));
-    // a span job: opens on o.date, due Mon 21; returned only for the week view it currently lives in
-    const out = [];
-    const span = (t) => { const from = t.date, dd = xDoneDate(t.id), day = dd || (S.today < from ? from : S.today > XDUE ? XDUE : S.today);
-      const home = (dd ? dd : S.today) <= XSAT ? XW1 : XW2; if (home !== wk) return; // through Sat 19 every span job sits in the 14 Dec view (Sunday's ones too, so they can be seen and reassigned early), after that in the 21 Dec view
-      out.push(Object.assign(t, { span: true, from, date: day, due: XDUE, note: (t.note ? t.note + " · " : "") + (S.today < from ? "opens " + E.dow(from) + " " + Number(from.slice(8)) + " · " : "") + "any day until Mon 21" })); };
-    if (wk === XW1) {
-      // the regular weekend jobs of Sat 19 are replaced by the pairs (a job already done stays); Costco and Inbox to Library stay
-      list = list.filter(a => !(a.window === "wknd" && !a.date && a.chore !== "shop" && !S.done[a.id]));
-    }
-    if (wk === XW2) list = list.filter(a => !(a.chore === "shop" && !S.done[a.id])); // the week's shop is the Christmas food shop on Mon 21 (the usual Costco would fall on 25 / 26 Dec)
-    // --- span jobs, by start day (ids keep the 14 Dec prefix for the ones that start that week) ---
+    const keep = (t) => { if (xDropped(t.id)) { if (withDropped) out.push(Object.assign(t, { dropped: true, week: xWkOf(t.date) })); return false; } return true; };
+    // a span job: opens on its start day, open until its last day (Mon 21 unless Mama moved it). Through Sat 19 an open one sits in the
+    // 14 Dec view (Sunday's ones too, so they can be seen and reassigned early), after that in the 21 Dec view; a done one in the week it was done.
+    const span = (t, baseDue) => { if (!keep(t)) return; const mv = xMove(t.id), from = (mv && mv.from) || t.date, due = (mv && mv.due) || baseDue || XDUE, dd = xDoneDate(t.id);
+      const day = dd || (S.today < from ? from : S.today > due ? due : S.today), home = xWkOf(dd || (S.today > due ? due : S.today));
+      out.push(Object.assign(t, { span: true, from, date: day, due, week: home, base: t.date, baseDue: baseDue || XDUE, moved: !!mv,
+        note: (t.note ? t.note + " · " : "") + (S.today < from ? "opens " + xDD(from) + " · " : "") + (from === due ? xDD(due) + " only" : "any day until " + xDD(due)) })); };
+    const day1 = (t) => { if (!keep(t)) return; const mv = xMove(t.id), base = t.date;
+      if (mv && mv.day && mv.day !== base) Object.assign(t, { date: mv.day, due: mv.day, moved: true, note: (t.note ? t.note + " · " : "") + "moved from " + xDD(base) });
+      out.push(Object.assign(t, { base, week: xWkOf(t.date) })); };
     // Maya's drive to Adi is Thu 17 only: Adi comes on Saturday and her things must be cleared by then (Mama, 16 Dec 21:25)
-    if (wk === XW1) list.push(T(XW1, "adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17", note: "Thursday only · Adi comes Saturday" }));
+    day1(T(XW1, "adi", { chore: "xAdi", label: "Bring everything from Adi", person: "Maya", date: "2026-12-17", note: "Thursday only · Adi comes Saturday" }));
     for (const p of R.order) if (p !== "Tata") span(T(XW1, "decl:" + p, { kind: "own", own: true, counts: false, chore: "roomDeclutter", label: "My Room Declutter", person: p, date: "2026-12-17", minutes: 30, note: p === "Maya" ? "fit in everything from Adi" : undefined })); // starts Thu 17 (Mama, 16 Dec 21:17)
     span(one(XW1, "kitchen", "Maya", "Tata", { chore: "xKitchen", label: "Kitchen · declutter + deep clean", date: "2026-12-19" }));
     span(one(XW1, "bath", "Corvin", "Sofia", { chore: "xBath", label: "Bathroom + closet · declutter + deep clean", date: "2026-12-19" }));
@@ -658,21 +666,28 @@
       span(Object.assign(one(XW2, "vacfloors", "Corvin", "Sofia", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
-    list.push(...out);
-    // a mock job for Wed 16 only, so Mama can try the elf and the switch (Mama, 16 Dec 21:27). No minutes, not in pink; gone on Thu 17.
-    // one for each of us (Mama, 21:41)
-    if (wk === XW1 && S.today === "2026-12-16") for (const p of R.order) list.push(T(XW1, "test:" + p, { kind: "own", own: true, counts: false, chore: "xTest", label: "Test job · meet your character", person: p, date: "2026-12-16", minutes: 0, note: "tick it, Undo, tick again" }));
-    if (wk === XW2) {
-      // --- one-day jobs ---
-      const mon = "2026-12-21", eve = "2026-12-24";
-      list.push(T(XW2, "shop", { kind: "fixed", fixed: true, chore: "xShop", label: "Christmas food shopping", person: "Tata", date: mon }));
-      // Sheets + Towels moved from Sat 19 to Mon 21 (Mama, 16 Dec 20:42)
-      for (const p of R.order) if (p !== "Tata") list.push(T(XW2, "sheets:" + p, Object.assign({ kind: "own", own: true, counts: false, chore: "sheets", label: "Sheets", person: p, date: mon, minutes: R.std.sheets, note: p === "Mama" ? "Mama + Tata · moved from Sat 19" : "moved from Sat 19" }, p === "Mama" ? { shared: ["Mama", "Tata"] } : {})));
-      list.push(T(XW2, "towels", { fixed: true, chore: "towels", label: "Towels", person: xTowels(), date: mon, minutes: R.std.towels, note: "moved from Sat 19" }));
-      list.push(one(XW2, "light:A", "Mama", "Sofia", { chore: "xLight", label: "Light pass · kitchen + dining", date: eve }));
-      list.push(one(XW2, "light:B", "Maya", "Corvin", { chore: "xLight", label: "Light pass · bathroom + entryways", date: eve }));
-      for (const p of R.order) list.push(T(XW2, "groom:" + p, { kind: "own", own: true, counts: false, chore: "grooming", label: "Grooming · this morning", person: p, date: eve, minutes: 0 }));
+    // --- one-day jobs ---
+    const mon = "2026-12-21";
+    day1(T(XW2, "shop", { kind: "fixed", fixed: true, chore: "xShop", label: "Christmas food shopping", person: "Tata", date: mon }));
+    // Sheets + Towels moved from Sat 19 to Mon 21 (Mama, 16 Dec 20:42)
+    for (const p of R.order) if (p !== "Tata") day1(T(XW2, "sheets:" + p, Object.assign({ kind: "own", own: true, counts: false, chore: "sheets", label: "Sheets", person: p, date: mon, minutes: R.std.sheets, note: p === "Mama" ? "Mama + Tata" : undefined }, p === "Mama" ? { shared: ["Mama", "Tata"] } : {})));
+    day1(T(XW2, "towels", { fixed: true, chore: "towels", label: "Towels", person: xTowels(), date: mon, minutes: R.std.towels }));
+    day1(one(XW2, "light:A", "Mama", "Sofia", { chore: "xLight", label: "Light pass · kitchen + dining", date: XEVE }));
+    day1(one(XW2, "light:B", "Maya", "Corvin", { chore: "xLight", label: "Light pass · bathroom + entryways", date: XEVE }));
+    for (const p of R.order) day1(T(XW2, "groom:" + p, { kind: "own", own: true, counts: false, chore: "grooming", label: "Grooming · this morning", person: p, date: XEVE, minutes: 0 }));
+    // jobs Mama added from the master list: one day, or open from one day until another
+    for (const x of xCustom()) { const t = T(XW2, "job:" + x.id, { chore: "xCustom", label: x.text, person: x.who, date: x.day, minutes: x.minutes || 0, custom: x.id });
+      if (x.until && x.until !== x.day) span(t, x.until); else day1(t); }
+    return out;
+  }
+  function xmasPlan(wkDoc, list) {
+    const wk = wkDoc.week;
+    if (wk === XW1) {
+      // the regular weekend jobs of Sat 19 are replaced by the pairs (a job already done stays); Costco and Inbox to Library stay
+      list = list.filter(a => !(a.window === "wknd" && !a.date && a.chore !== "shop" && !S.done[a.id]));
     }
+    if (wk === XW2) list = list.filter(a => !(a.chore === "shop" && !S.done[a.id])); // the week's shop is the Christmas food shop on Mon 21 (the usual Costco would fall on 25 / 26 Dec)
+    for (const a of xAll()) if (a.week === wk) list.push(a);
     return list;
   }
   async function ensureWeek(mon) {
@@ -1939,7 +1954,20 @@
   const xBack = () => { xmasSheet(); };
   function xBanner(day) {
     day = day || S.today; const t = XDAYS.find(d => d[0] === day); if (!t) return null;
-    return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, day === S.today ? "🎄 Today" : "🎄 " + xShort(day), xSleeps() ? h("em", {}, "🎅 " + xSleeps()) : null), h("span", {}, t[1]));
+    return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, day === S.today ? "🎄 Today" : "🎄 " + xShort(day), xSleeps() ? h("em", {}, "🎅 " + xSleeps()) : null), h("span", {}, (day >= "2026-12-17" && xDayText(day)) || t[1]));
+  }
+  // the banner's line, from the master list as it stands (so Mama's changes show): what opens or happens that day, what closes
+  function xDayText(d) {
+    const all = xAll().filter(a => a.chore !== "xAdi"), grp = (list) => { const g = {}; for (const a of list) { const k = xShortLabel(a.label); (g[k] = g[k] || []).push(plabel(effPerson(a))); } return Object.keys(g).map(k => k + " (" + g[k].join(", ") + ")").join(", "); };
+    const opens = all.filter(a => a.span ? a.from === d && a.due !== d : a.date === d), last = all.filter(a => a.span && a.due === d && !S.done[a.id]);
+    const parts = [];
+    if (d === "2026-12-22" || d === "2026-12-23") parts.push("Baking + cooking. Your prăjitură is on your To-do.");
+    const sp = opens.filter(a => a.span), od = opens.filter(a => !a.span);
+    if (sp.length) parts.push("Opens: " + grp(sp) + ".");
+    if (od.length) parts.push((d === XEVE ? "Morning: " : "") + grp(od) + ".");
+    if (last.length) parts.push(last.length > 3 ? "Last day for the " + last.length + " declutter and deep-clean jobs still open." : "Last day: " + grp(last) + ".");
+    if (d === "2026-12-19") parts.push("Afternoon: the tree and the wreath.");
+    return parts.join(" ");
   }
   // one line to add something; on the Board it asks who is adding it
   function xAddRow(kind, placeholder) {
@@ -1950,23 +1978,106 @@
     return h("div", { class: "xadd" }, inp, h("button", { class: "btn", onclick: add }, "Add"));
   }
   function xDelBtn(x, also) { return xCanDel(x) ? h("button", { class: "more", title: "Delete", onclick: async (e) => { e.stopPropagation(); if (also) await also(); await store.deleteXmas(x.id); refreshXmas(true); } }, "✕") : null; }
-  // every Christmas job with its owner, whichever week it lives in (test jobs left out)
-  const xAllJobs = () => { const seen = {}; return [XW1, XW2].flatMap(w => xmasPlan({ week: w, assignments: [] }, [])).filter(a => a.chore !== "xTest" && a.chore !== "sheets" && a.chore !== "grooming" && a.chore !== "roomDeclutter" && !seen[a.id] && (seen[a.id] = 1)).sort((a, b) => ((a.from || a.date) < (b.from || b.date) ? -1 : (a.from || a.date) > (b.from || b.date) ? 1 : 0)); };
-  function xOwners() {
-    const dd = (d) => E.dow(d) + " " + Number(d.slice(8));
-    return h("div", { class: "list" }, xAllJobs().map(a => { const p = effPerson(a), done = !!S.done[a.id];
-      const row = h("div", { class: "li xown" + (done ? " done" : ""), style: "border-left:6px solid " + (PCOL[p] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, (done ? "🎁 " : "") + a.label), h("div", { class: "s" }, (a.span ? "opens " + dd(a.from) + " · by " + dd(a.due) : dd(a.date)) + (a.note && /assist/.test(a.note) ? " · " + a.note.split(" · ")[0] : ""))), h("div", { class: "xwho" }, pdot(p), plabel(p)));
-      row.addEventListener("click", () => { xmasOpen = false; sheetFor(a); }); longPress(row, () => { xmasOpen = false; sheetFor(a); }); return row; }));
+  // ---------- 📋 the master list (Mama, 19 Dec 15:25: "a master list that I can access every day and reassign, reschedule etc") ----------
+  // Every Christmas job by day, from today to Thu 24. Mama taps a job: who does it, which day(s), take it off the plan; + Add a job.
+  // Others tap to open the job as usual.
+  const xDaysLeft = () => { const out = []; for (let d = S.today < "2026-12-17" ? "2026-12-17" : S.today; d <= XEVE; d = E.addDays(d, 1)) out.push(d); return out; };
+  const xShortLabel = (l) => l.replace(" · declutter + deep clean", "").replace(" · this morning", "");
+  // the day a job is listed under: one-day jobs on their day; open span jobs on today (or their opening day); done ones on the day done
+  const xListDay = (a) => S.done[a.id] && !S.done[a.id].deleted ? (S.done[a.id].date || a.date) : a.span ? (a.from > S.today ? a.from : S.today > a.due ? a.due : S.today) : a.date;
+  function xLine(a) {
+    const p = effPerson(a), done = !!(S.done[a.id] && !S.done[a.id].deleted), late = !done && (a.span ? a.due : a.date) < S.today;
+    const when = a.span ? (a.from === a.due ? xDD(a.due) + " only" : (late ? "was due " + xDD(a.due) : (a.from > S.today ? "opens " + xDD(a.from) + " · " : "open · ") + "until " + xDD(a.due))) : xDD(a.date);
+    const helper = a.note && /can assist/.test(a.note) ? a.note.split(" · ").find(x => /can assist/.test(x)).replace(" or spot-check", "") : "";
+    const row = h("div", { class: "li xown" + (done ? " done" : ""), style: "border-left:6px solid " + (PCOL[p] || "var(--line)") },
+      h("div", {}, h("div", { class: "n" }, (done ? "🎁 " : late ? "🔴 " : "") + a.label + (a.custom ? " ✚" : "")), h("div", { class: "s" }, [when, helper, a.moved ? "moved" : "", S.done[a.id + ":override"] ? "reassigned" : "", a.minutes ? "~" + a.minutes + " min" : ""].filter(Boolean).join(" · "))),
+      h("div", { class: "xwho" }, pdot(p), plabel(p)));
+    const open = () => { xmasOpen = false; isMgr() ? xJobSheet(a) : sheetFor(a); };
+    row.addEventListener("click", open); longPress(row, open); return row;
+  }
+  function xMaster() {
+    const all = xAll(true), live = all.filter(a => !a.dropped && a.chore !== "xAdi"), days = xDaysLeft(), first = days[0];
+    const by = {}; for (const a of live) { let d = xListDay(a); if (d < first) d = "done"; (by[d] = by[d] || []).push(a); }
+    const bakes = (S.xmas || []).filter(x => x.kind === "bake" && x.by && x.date);
+    const wrap = h("div", {});
+    for (const d of days) {
+      const items = (by[d] || []).sort((x, y) => (S.done[x.id] ? 1 : 0) - (S.done[y.id] ? 1 : 0) || (x.span ? 0 : 1) - (y.span ? 0 : 1));
+      const extra = [];
+      if (d === "2026-12-19") extra.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, "🌲 Tree and wreath · together"), h("div", { class: "s" }, "afternoon · checklist below"))));
+      for (const x of bakes.filter(x => x.date === d)) extra.push(h("div", { class: "li", style: "border-left:6px solid " + (PCOL[x.by] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, "🍪 Bake: " + x.text), h("div", { class: "s" }, "claimed in Baking")), h("div", { class: "xwho" }, pdot(x.by), plabel(x.by))));
+      if ((d === "2026-12-22" || d === "2026-12-23") && !extra.length && !items.length) extra.push(h("div", { class: "note" }, "Baking + cooking. Nothing claimed for this day yet."));
+      wrap.appendChild(h("div", { class: "label", style: "margin-top:12px" + (d === S.today ? ";color:var(--green)" : "") }, xShort(d) + (d === S.today ? " · today" : "")));
+      // one-per-person jobs (declutter, sheets, grooming) fold into one row; tap it to see each person's
+      const rows = [], grp = {};
+      for (const a of items) { if (!a.own) { rows.push(a); continue; } const k = d + "|" + a.label + "|" + (a.span ? a.from + a.due : a.date); if (!grp[k]) { grp[k] = { k, label: a.label, list: [] }; rows.push(grp[k]); } grp[k].list.push(a); }
+      const els = []; S._xgrp = S._xgrp || {};
+      for (const r of rows) { if (!r.list) { els.push(xLine(r)); continue; } if (r.list.length === 1) { els.push(xLine(r.list[0])); continue; }
+        const open = !!S._xgrp[r.k], left = r.list.filter(a => !S.done[a.id]), a0 = r.list[0];
+        const head = h("div", { class: "li xown" + (left.length ? "" : " done") }, h("div", {}, h("div", { class: "n" }, (left.length ? "" : "🎁 ") + a0.label + " · " + r.list.length + " people"),
+          h("div", { class: "s" }, (a0.span ? "open · until " + xDD(a0.due) : xDD(a0.date)) + " · " + r.list.map(a => (S.done[a.id] ? "✓ " : "") + plabel(effPerson(a))).join(", "))), h("div", { class: "xwho" }, open ? "▾" : "▸"));
+        head.addEventListener("click", () => { S._xgrp[r.k] = !open; refreshXmas(true); }); els.push(head);
+        if (open) for (const a of r.list) { const el = xLine(a); el.style.marginLeft = "14px"; els.push(el); } }
+      wrap.appendChild(els.length || extra.length ? h("div", { class: "list" }, els, extra) : h("div", { class: "note" }, "Nothing planned."));
+    }
+    { const past = by.done || [], dn = past.filter(a => S.done[a.id]), nd = past.filter(a => !S.done[a.id]);
+      if (nd.length) wrap.appendChild(foldBox("🔴 Not done · " + nd.length, nd.map(xLine), "_xLateOpen"));
+      if (dn.length) wrap.appendChild(foldBox("✓ Done earlier · " + dn.length, dn.map(xLine), "_xDoneOpen")); }
+    const dropped = all.filter(a => a.dropped);
+    if (isMgr() && dropped.length) wrap.appendChild(foldBox("Taken off the plan · " + dropped.length, dropped.map(a => h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, a.label), h("div", { class: "s" }, plabel(effPerson(a)))), h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xdrop"); xmasSheet("plan"); } }, "Put back"))), "_xDropOpen"));
+    if (isMgr()) wrap.appendChild(h("button", { class: "btn", style: "margin-top:12px", onclick: () => { xmasOpen = false; xAddJobSheet(); } }, "➕ Add a job"));
+    return wrap;
+  }
+  // day chips, today to Thu 24
+  function xDayChips(cur, onPick, min, max) {
+    return h("div", { class: "pick" }, xDaysLeft().filter(d => (!min || d >= min) && (!max || d <= max)).map(d => h("button", { class: d === cur ? "on" : "", onclick: () => onPick(d) }, xDD(d))));
+  }
+  function xJobSheet(a) {
+    const cur = effPerson(a), mv = xMove(a.id), back = () => xmasSheet("plan");
+    const writeMove = async (o) => { const id = a.id + ":xdate"; await store.writeDone(id, Object.assign({ id, xdate: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }, o)); back(); };
+    const kids = [h("h3", {}, a.label), h("p", { class: "note" }, a.span ? (a.from === a.due ? xDD(a.due) + " only" : "Opens " + xDD(a.from) + " · any day until " + xDD(a.due)) : xDD(a.date))];
+    kids.push(h("div", { class: "label" }, "Who"), h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === cur ? "on" : "", onclick: async () => { if (p !== cur) await override(a, p); back(); } }, R.people[p].label))));
+    if (S.done[a.id + ":override"]) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":override"); back(); } }, "Back to " + plabel(a.person)));
+    if (a.span) {
+      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Opens"), xDayChips(a.from, (d) => writeMove({ from: d, due: d > a.due ? d : a.due })));
+      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Done by"), xDayChips(a.due, (d) => writeMove({ from: a.from > d ? d : a.from, due: d })));
+      kids.push(h("p", { class: "note" }, "Opens and Done by on the same day = a one-day job."));
+    } else {
+      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Day"), xDayChips(a.date, (d) => writeMove({ day: d })));
+    }
+    if (mv) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xdate"); back(); } }, "Back to the planned day" + (a.span ? "s" : "") + " (" + (a.span ? xDD(a.base) + " to " + xDD(a.baseDue) : xDD(a.base)) + ")"));
+    kids.push(h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => sheetFor(a) }, "Open the job (tick, description, cover)"));
+    kids.push(h("button", { class: "btn quiet", onclick: async () => { if (a.custom) await store.deleteXmas(a.custom); else { const id = a.id + ":xdrop"; await store.writeDone(id, { id, xdrop: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); } back(); } }, a.custom ? "Delete this job" : "Take off the plan"));
+    kids.push(h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
+    sheet(...kids); S.sheetKeep = true;
+  }
+  function xAddJobSheet() {
+    const f = { who: "Mama", day: xDaysLeft()[0], until: null, minutes: 30 };
+    const inp = h("input", { class: "xin", type: "text", placeholder: "What needs doing", autocomplete: "off", style: "width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" });
+    const box = h("div", {});
+    const draw = () => { box.innerHTML = "";
+      box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Who"));
+      box.appendChild(h("div", { class: "pick big" }, R.order.map(p => h("button", { class: p === f.who ? "on" : "", onclick: () => { f.who = p; draw(); } }, R.people[p].label))));
+      box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Day"));
+      box.appendChild(xDayChips(f.day, (d) => { f.day = d; if (f.until && f.until <= d) f.until = null; draw(); }));
+      box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Can be done until (optional)"));
+      box.appendChild(h("div", { class: "pick" }, h("button", { class: !f.until ? "on" : "", onclick: () => { f.until = null; draw(); } }, "That day only"), xDaysLeft().filter(d => d > f.day).map(d => h("button", { class: d === f.until ? "on" : "", onclick: () => { f.until = d; draw(); } }, xDD(d)))));
+      box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Minutes (for the ledger)"));
+      box.appendChild(h("div", { class: "pick" }, [0, 15, 30, 45, 60, 90, 120].map(m => h("button", { class: m === f.minutes ? "on" : "", onclick: () => { f.minutes = m; draw(); } }, String(m))))); };
+    draw();
+    sheet(h("h3", {}, "➕ Add a Christmas job"), inp, box,
+      h("button", { class: "btn", style: "margin-top:14px", onclick: async () => { const text = inp.value.trim(); if (!text) { inp.focus(); return; }
+        await store.writeXmas({ id: "xmas_job_" + Date.now(), xmas: true, kind: "job", text, who: f.who, day: f.day, until: f.until || null, minutes: f.minutes, from: S.me, at: new Date().toISOString() }); render(); xmasSheet("plan"); } }, "Add"),
+      h("button", { class: "btn quiet", onclick: () => xmasSheet("plan") }, "Back to the list"));
+    S.sheetKeep = true;
   }
   function xPlanPane() {
     const deco = XDECO.map(([k, label]) => { const id = "xmas_deco_" + k, x = S.xmas.find(y => y.id === id), done = !!(x && x.done);
       const row = h("div", { class: "li shoprow" + (done ? " done" : ""), role: "checkbox", "aria-checked": done ? "true" : "false" }, h("div", { class: "chk" + (done ? " on" : "") }, done ? "✓" : ""), h("div", { class: "stxt" }, label));
       row.addEventListener("click", async () => { await store.writeXmas({ id, xmas: true, kind: "deco", text: label, done: !done, at: new Date().toISOString() }); refreshXmas(true); }); return row; });
     return h("div", {},
-      h("div", { class: "list" }, XDAYS.map(([d, t]) => h("div", { class: "li xday" + (d === S.today ? " now" : d < S.today ? " past" : "") }, h("div", {}, h("div", { class: "n" }, xShort(d) + (d === S.today ? " · today" : "")), h("div", { class: "s" }, t))))),
-      h("p", { class: "note" }, "Each declutter and deep-clean job opens on its day and can be done any day until Mon 21. It is never late before then. Daily jobs, the dinner chain and laundry stay every day."),
-      h("div", { class: "label", style: "margin-top:14px" }, "👥 Who does what"), h("p", { class: "note" }, isMgr() ? "Tap a job to give it to someone else. Long-press on its tile does the same." : "Tap a job to see what it covers. Only Mama can give it to someone else."), xOwners(),
-      h("p", { class: "note" }, "Not listed: My Room Declutter (everyone but Tata, opens Thu 17), Sheets (Mon 21) and Grooming (Thu 24)."),
+      h("div", { class: "label" }, "📋 Master list · day by day"),
+      h("p", { class: "note" }, isMgr() ? "Tap a job to change who, change the day, or take it off. Daily jobs, the dinner chain and laundry stay every day." : "Tap a job to open it. Only Mama changes who and when. Daily jobs, the dinner chain and laundry stay every day."),
+      xMaster(),
       h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sat 19 · tree and wreath · together"), h("div", { class: "list" }, deco),
       isMgr() ? h("button", { class: "btn quiet sm", style: "margin-top:16px", onclick: async () => { await store.writeSettings({ xmas: !xmasOn() }); refreshXmas(true); } }, xmasOn() ? "🎄 Christmas look is on · turn it off" : "🎄 Christmas look is off · turn it on") : null);
   }
