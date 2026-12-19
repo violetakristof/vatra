@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795691000"></script>
-<script src="./engine.js?v=1795691000"></script>
-<script>window.VATRA_BUILD="1795691000";</script>
+<script src="./rules.js?v=1795692000"></script>
+<script src="./engine.js?v=1795692000"></script>
+<script>window.VATRA_BUILD="1795692000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -670,6 +670,8 @@
       span(one(XW2, "dining", "Mama", "Maya", { chore: "xDining", label: "Dining + hallways, vitrine, closets · declutter + deep clean", date: sun }));
       span(one(XW2, "entry", "Sofia", "Corvin", { chore: "xEntry", label: "Entryways + cubbies · declutter + deep clean", date: sun }));
       span(Object.assign(one(XW2, "vacfloors", "Corvin", "Sofia", { chore: "xVacFloors", label: "Vacuum + floors", date: sun }), { dependsOn: XW2 + "#x:entry" }));
+      // Buy the tree: moved from Sat 19 to Sun 20, Tata owner, Corvin partner (Mama, 19 Dec 15:38). No minutes, as before.
+      day1(one(XW2, "tree", "Tata", "Corvin", { kind: "fixed", fixed: true, chore: "xTree", label: "Buy the tree", date: sun }));
       span(T(XW2, "ensuite", { chore: "xEnsuite", label: "En-suite · deep clean", person: "Tata", date: sun }));
       span(T(XW2, "roomfloors", { chore: "xRoomFloors", label: "Our room · vacuum + floors", person: "Tata", date: sun, dependsOn: XW2 + "#x:ensuite" })); }
     // --- one-day jobs ---
@@ -1951,7 +1953,7 @@
     ["2026-12-23", "Baking + cooking. Your prăjitură is on your To-do."],
     ["2026-12-24", "Morning: light cleaning pass (Mama: kitchen + dining, Maya: bathroom + entryways), then grooming for everyone."],
   ];
-  const XDECO = [["buy", "Buy the tree"], ["decorate", "Decorate the tree"], ["wreath", "Make the wreath"]];
+  const XDECO = [["decorate", "Decorate the tree"], ["wreath", "Make the wreath"]]; // Buy the tree is a job now (Sun 20, Tata + Corvin)
   const XBAKE = [["2026-12-22", "Tue 22"], ["2026-12-23", "Wed 23"]];
   const XTABS = [["plan", "Plan"], ["santa", "Santa"], ["bake", "Baking"], ["movies", "Movies"], ["acts", "Activities"]];
   let xmasOpen = false;
@@ -1973,7 +1975,7 @@
     if (sp.length) parts.push("Opens: " + grp(sp) + ".");
     if (od.length) parts.push((d === XEVE ? "Morning: " : "") + grp(od) + ".");
     if (last.length) parts.push(last.length > 3 ? "Last day for the " + last.length + " declutter and deep-clean jobs still open." : "Last day: " + grp(last) + ".");
-    if (d === "2026-12-19") parts.push("Afternoon: the tree and the wreath.");
+    if (d === "2026-12-20") parts.push("Then, together: decorate the tree, make the wreath.");
     return parts.join(" ");
   }
   // one line to add something; on the Board it asks who is adding it
@@ -2010,7 +2012,7 @@
     for (const d of days) {
       const items = (by[d] || []).sort((x, y) => (S.done[x.id] ? 1 : 0) - (S.done[y.id] ? 1 : 0) || (x.span ? 0 : 1) - (y.span ? 0 : 1));
       const extra = [];
-      if (d === "2026-12-19") extra.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, "🌲 Tree and wreath · together"), h("div", { class: "s" }, "afternoon · checklist below"))));
+      if (d === "2026-12-20") extra.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, "🌲 Decorate the tree, make the wreath · together"), h("div", { class: "s" }, "once the tree is home · checklist below"))));
       for (const x of bakes.filter(x => x.date === d)) extra.push(h("div", { class: "li", style: "border-left:6px solid " + (PCOL[x.by] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, "🍪 Bake: " + x.text), h("div", { class: "s" }, "claimed in Baking")), h("div", { class: "xwho" }, pdot(x.by), plabel(x.by))));
       if ((d === "2026-12-22" || d === "2026-12-23") && !extra.length && !items.length) extra.push(h("div", { class: "note" }, "Baking + cooking. Nothing claimed for this day yet."));
       wrap.appendChild(h("div", { class: "label", style: "margin-top:12px" + (d === S.today ? ";color:var(--green)" : "") }, xShort(d) + (d === S.today ? " · today" : "")));
@@ -2086,7 +2088,7 @@
       h("div", { class: "label" }, "📋 Master list · day by day"),
       h("p", { class: "note" }, isMgr() ? "Tap a job to change who, change the day, or take it off. Daily jobs, the dinner chain and laundry stay every day." : "Tap a job to open it. Only Mama changes who and when. Daily jobs, the dinner chain and laundry stay every day."),
       xMaster(),
-      h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sat 19 · tree and wreath · together"), h("div", { class: "list" }, deco),
+      h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sun 20 · decorate the tree, make the wreath · together"), h("div", { class: "list" }, deco),
       isMgr() ? h("button", { class: "btn quiet sm", style: "margin-top:16px", onclick: async () => { await store.writeSettings({ xmas: !xmasOn() }); refreshXmas(true); } }, xmasOn() ? "🎄 Christmas look is on · turn it off" : "🎄 Christmas look is off · turn it on") : null);
   }
   function xLetterSheet() {
@@ -2390,7 +2392,7 @@
     if (past) main.appendChild(h("div", { class: "note" }, "Yesterday is closed. " + (isMgr() ? "Use ✕ or Go over reds for what was left." : "Only Mama can still change it.")));
     const cols = R.order.map(p => { const mine = jobs.filter(a => effPerson(a) === p || (a.shared || []).includes(p)), bk = bakes(p); return h("div", { class: "col", style: "border-top-color:" + PCOL[p] }, h("div", { class: "pn" }, pdot(p), plabel(p)), mine.length || bk.length ? [].concat(mine.map(a => li(a)), bk.map(todoRow)) : h("div", { class: "note", style: "padding:0 2px" }, "—")); });
     main.appendChild(sec("Christmas plan · " + dayName(d).split(" · ")[0].toLowerCase(), h("div", { class: "btodo dayjobs xonlycols" }, cols)));
-    if (d === "2026-12-19") main.appendChild(h("button", { class: "btn quiet", onclick: () => xmasSheet("plan") }, "🌲 Tree and wreath checklist"));
+    if (d === "2026-12-20") main.appendChild(h("button", { class: "btn quiet", onclick: () => xmasSheet("plan") }, "🌲 Tree and wreath checklist"));
   }
   // ---------- 🏋️ Gym (Mama, 15 Nov 17:00-17:05) ----------
   // Everyone but Maya logs visits (one per day, optional note). Sofia and Corvin: per week (Sun to Sat), 4+ visits = Mama pays,
