@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795695000"></script>
-<script src="./engine.js?v=1795695000"></script>
-<script>window.VATRA_BUILD="1795695000";</script>
+<script src="./rules.js?v=1795696000"></script>
+<script src="./engine.js?v=1795696000"></script>
+<script>window.VATRA_BUILD="1795696000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2049,8 +2049,9 @@
   function xDayChips(cur, onPick, min, max) {
     return h("div", { class: "pick" }, xDaysLeft(XEND).filter(d => (!min || d >= min) && (!max || d <= max)).map(d => h("button", { class: d === cur ? "on" : "", onclick: () => onPick(d) }, xDD(d))));
   }
-  function xJobSheet(a) {
-    const cur = effPerson(a), mv = xMove(a.id), back = () => xmasSheet("plan");
+  function xJobSheet(a, fromTile) {
+    const cur = effPerson(a), mv = xMove(a.id), back = fromTile ? closeSheet : () => xmasSheet("plan");
+    const sibs = a.own ? xAll().filter(x => x.own && x.chore === a.chore) : [];
     const writeMove = async (o) => { const id = a.id + ":xdate"; await store.writeDone(id, Object.assign({ id, xdate: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }, o)); back(); };
     const nameIn = h("input", { class: "xin xname", type: "text", value: a.label, autocomplete: "off", style: "flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" });
     const saveName = async () => { const t = nameIn.value.trim(); if (!t || t === a.label) return;
@@ -2070,9 +2071,10 @@
       if (xRec(id) && !a.custom) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(id); back(); } }, "Back to the planned partner")); }
     kids.push(...xDateEls(a, writeMove));
     if (mv) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xdate"); back(); } }, xBackDays(a)));
-    kids.push(h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => sheetFor(a) }, "Open the job (tick, description, cover)"));
+    if (sibs.length > 1) kids.push(h("button", { class: "btn quiet sm", onclick: () => xGroupSheet(sibs) }, "✎ Change day or name for all " + sibs.length));
+    kids.push(h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => sheetFor(a, true) }, "Open the job (tick, description, cover)"));
     kids.push(h("button", { class: "btn quiet", onclick: async () => { if (a.custom) await store.deleteXmas(a.custom); else { const id = a.id + ":xdrop"; await store.writeDone(id, { id, xdrop: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); } back(); } }, a.custom ? "Delete this job" : "Take off the plan"));
-    kids.push(h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
+    kids.push(h("button", { class: "btn quiet", onclick: () => xmasSheet("plan") }, fromTile ? "📋 Open the master list" : "Back to the list"));
     sheet(...kids); S.sheetKeep = true;
   }
   // the dates part of a job sheet (Mama, 19 Dec 21:40: "make all the Christmas tasks editable even for date"):
@@ -3478,7 +3480,8 @@
   function closeSheet() { shopOpen = false; xmasOpen = false; S._chefSheet = null; S._mealChange = false; rewardOpen = false; S.sheetKeep = false; $("#sheetbg").classList.remove("on"); }
   $("#sheetbg").addEventListener("click", (e) => { if (e.target.id === "sheetbg" && !S.sheetKeep) closeSheet(); });
   if (window.visualViewport) { const fit = () => { const sh = $("#sheet"); if (sh) sh.style.maxHeight = Math.round(window.visualViewport.height * 0.9) + "px"; }; window.visualViewport.addEventListener("resize", fit); fit(); }
-  function sheetFor(a) {
+  function sheetFor(a, raw) {
+    if (!raw && a.xmas && isMgr() && String(a.id).includes("#x:")) return xJobSheet(a, true); // Mama: name, who and days, straight from the tile
     if (a.chore === "cook" && !S._chefFull) return chefSheet(a);
     const st = state(a);
     const kids = [h("h3", {}, a.label + (a.unassigned ? "" : " · " + (R.people[effPerson(a)] || {}).label)), h("p", { class: "note" }, [a.date ? fmtDay(a.date) : (a.window === "wknd" ? "Saturday" : "This week"), a.minutes && a.counts !== false ? "~" + a.minutes + " min" : null, "state: " + st].filter(Boolean).join(" · "))];
@@ -3530,9 +3533,14 @@
       h("div", { class: "label" }, "One line (on the tile)"), sh, h("div", { class: "label" }, "Full description (long-press)"), dd,
       h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h("button", { class: "btn", onclick: save }, "Save"), edited ? h("button", { class: "btn quiet", onclick: reset }, "Reset to original") : null));
   }
+  // After a long-press opens something, the click that comes when the finger lifts is swallowed: it used to land on the sheet that had
+  // just opened (pressing a button there, or the dim background, which closed it. Mama, 19 Dec 21:56: "it disappears").
+  let lpArmed = false, lpUntil = 0;
+  for (const ev of ["touchend", "touchcancel", "mouseup"]) document.addEventListener(ev, () => { if (lpArmed) { lpArmed = false; lpUntil = Date.now() + 450; } }, true);
+  document.addEventListener("click", (e) => { if (lpUntil && Date.now() < lpUntil) { lpUntil = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   function longPress(el, fn) {
     let t = null;
-    const startP = () => { t = setTimeout(() => { t = null; fn(); }, 500); };
+    const startP = () => { t = setTimeout(() => { t = null; lpArmed = true; fn(); }, 500); };
     const cancel = () => { if (t) { clearTimeout(t); t = null; } };
     el.addEventListener("touchstart", startP, { passive: true }); el.addEventListener("touchend", cancel); el.addEventListener("touchmove", cancel);
     el.addEventListener("mousedown", startP); el.addEventListener("mouseup", cancel); el.addEventListener("mouseleave", cancel);
