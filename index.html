@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795694000"></script>
-<script src="./engine.js?v=1795694000"></script>
-<script>window.VATRA_BUILD="1795694000";</script>
+<script src="./rules.js?v=1795695000"></script>
+<script src="./engine.js?v=1795695000"></script>
+<script>window.VATRA_BUILD="1795695000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -658,7 +658,8 @@
       const day = dd || (S.today < from ? from : S.today > due ? due : S.today), home = xWkOf(dd || (S.today > due ? due : S.today));
       out.push(Object.assign(t, { span: true, from, date: day, due, week: home, base: t.date, baseDue: baseDue || XDUE, moved: !!mv,
         note: (t.note ? t.note + " · " : "") + (S.today < from ? "opens " + xDD(from) + " · " : "") + (from === due ? xDD(due) + " only" : "any day until " + xDD(due)) })); };
-    const day1 = (t) => { if (!keep(t)) return; const mv = xMove(t.id), base = t.date;
+    const day1 = (t) => { const mv0 = xMove(t.id); if (mv0 && mv0.from && mv0.due && mv0.from !== mv0.due) return span(t, t.date); // made "open until" by Mama (19 Dec 21:40)
+      if (!keep(t)) return; const mv = xMove(t.id), base = t.date; if (mv && !mv.day && mv.from) mv.day = mv.from;
       if (mv && mv.day && mv.day !== base) Object.assign(t, { date: mv.day, due: mv.day, moved: true, note: (t.note ? t.note + " · " : "") + "moved from " + xDD(base) });
       out.push(Object.assign(t, { base, week: xWkOf(t.date) })); };
     // Maya's drive to Adi is Thu 17 only: Adi comes on Saturday and her things must be cleared by then (Mama, 16 Dec 21:25)
@@ -1979,7 +1980,7 @@
     if (sp.length) parts.push("Opens: " + grp(sp) + ".");
     if (od.length) parts.push((d === XEVE ? "Morning: " : "") + grp(od) + ".");
     if (last.length) parts.push(last.length > 3 ? "Last day for the " + last.length + " declutter and deep-clean jobs still open." : "Last day: " + grp(last) + ".");
-    if (d === "2026-12-20") parts.push("Then, together: decorate the tree, make the wreath.");
+    if (d === xDecoDay()) parts.push("Then, together: decorate the tree, make the wreath.");
     return parts.join(" ");
   }
   // one line to add something; on the Board it asks who is adding it
@@ -1994,7 +1995,8 @@
   // ---------- 📋 the master list (Mama, 19 Dec 15:25: "a master list that I can access every day and reassign, reschedule etc") ----------
   // Every Christmas job by day, from today to Thu 24. Mama taps a job: who does it, which day(s), take it off the plan; + Add a job.
   // Others tap to open the job as usual.
-  const xDaysLeft = () => { const out = []; for (let d = S.today < "2026-12-17" ? "2026-12-17" : S.today; d <= XEVE; d = E.addDays(d, 1)) out.push(d); return out; };
+  const XEND = "2026-12-26"; // the last day a Christmas job can be moved to (Sat 26, end of the 21 Dec week)
+  const xDaysLeft = (end) => { const out = []; for (let d = S.today < "2026-12-17" ? "2026-12-17" : S.today; d <= (end || XEVE); d = E.addDays(d, 1)) out.push(d); return out; };
   const xShortLabel = (l) => l.replace(" · declutter + deep clean", "").replace(" · this morning", "");
   // the day a job is listed under: one-day jobs on their day; open span jobs on today (or their opening day); done ones on the day done
   const xListDay = (a) => S.done[a.id] && !S.done[a.id].deleted ? (S.done[a.id].date || a.date) : a.span ? (a.from > S.today ? a.from : S.today > a.due ? a.due : S.today) : a.date;
@@ -2009,15 +2011,17 @@
     row.addEventListener("click", open); longPress(row, open); return row;
   }
   function xMaster() {
-    const all = xAll(true), live = all.filter(a => !a.dropped && a.chore !== "xAdi"), days = xDaysLeft(), first = days[0];
+    const all = xAll(true), live = all.filter(a => !a.dropped && a.chore !== "xAdi"), first = xDaysLeft()[0];
     const by = {}; for (const a of live) { let d = xListDay(a); if (d < first) d = "done"; (by[d] = by[d] || []).push(a); }
-    const bakes = (S.xmas || []).filter(x => x.kind === "bake" && x.by && x.date);
+    const bakes = (S.xmas || []).filter(x => x.kind === "bake" && x.by && x.date), deco = xDecoDay();
+    const days = xDaysLeft(XEND).filter(d => d <= XEVE || (by[d] || []).length || bakes.some(x => x.date === d) || deco === d);
     const wrap = h("div", {});
     for (const d of days) {
       const items = (by[d] || []).sort((x, y) => (S.done[x.id] ? 1 : 0) - (S.done[y.id] ? 1 : 0) || (x.span ? 0 : 1) - (y.span ? 0 : 1));
       const extra = [];
-      if (d === "2026-12-20") extra.push(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, "🌲 Decorate the tree, make the wreath · together"), h("div", { class: "s" }, "once the tree is home · checklist below"))));
-      for (const x of bakes.filter(x => x.date === d)) extra.push(h("div", { class: "li", style: "border-left:6px solid " + (PCOL[x.by] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, "🍪 Bake: " + x.text), h("div", { class: "s" }, "claimed in Baking")), h("div", { class: "xwho" }, pdot(x.by), plabel(x.by))));
+      const tapM = (el, fn) => { if (isMgr()) { el.style.cursor = "pointer"; el.addEventListener("click", () => { xmasOpen = false; fn(); }); } return el; };
+      if (d === deco) extra.push(tapM(h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, "🌲 Decorate the tree, make the wreath · together"), h("div", { class: "s" }, "once the tree is home · checklist below" + (deco !== XDECO_DAY ? " · moved" : "")))), xDecoSheet));
+      for (const x of bakes.filter(x => x.date === d)) extra.push(tapM(h("div", { class: "li", style: "border-left:6px solid " + (PCOL[x.by] || "var(--line)") }, h("div", {}, h("div", { class: "n" }, "🍪 Bake: " + x.text), h("div", { class: "s" }, "claimed in Baking")), h("div", { class: "xwho" }, pdot(x.by), plabel(x.by))), () => xBakeDaySheet(x)));
       if ((d === "2026-12-22" || d === "2026-12-23") && !extra.length && !items.length) extra.push(h("div", { class: "note" }, "Baking + cooking. Nothing claimed for this day yet."));
       wrap.appendChild(h("div", { class: "label", style: "margin-top:12px" + (d === S.today ? ";color:var(--green)" : "") }, xShort(d) + (d === S.today ? " · today" : "")));
       // one-per-person jobs (declutter, sheets, grooming) fold into one row; tap it to see each person's
@@ -2029,6 +2033,7 @@
         const head = h("div", { class: "li xown" + (left.length ? "" : " done") }, h("div", {}, h("div", { class: "n" }, (left.length ? "" : "🎁 ") + a0.label + " · " + r.list.length + " people"),
           h("div", { class: "s" }, (a0.span ? "open · until " + xDD(a0.due) : xDD(a0.date)) + " · " + r.list.map(a => (S.done[a.id] ? "✓ " : "") + plabel(effPerson(a))).join(", "))), h("div", { class: "xwho" }, open ? "▾" : "▸"));
         head.addEventListener("click", () => { S._xgrp[r.k] = !open; refreshXmas(true); }); els.push(head);
+        if (open && isMgr()) els.push(h("button", { class: "btn quiet sm", style: "margin-left:14px", onclick: () => { xmasOpen = false; xGroupSheet(r.list); } }, "✎ Change day or name for all " + r.list.length));
         if (open) for (const a of r.list) { const el = xLine(a); el.style.marginLeft = "14px"; els.push(el); } }
       wrap.appendChild(els.length || extra.length ? h("div", { class: "list" }, els, extra) : h("div", { class: "note" }, "Nothing planned."));
     }
@@ -2042,7 +2047,7 @@
   }
   // day chips, today to Thu 24
   function xDayChips(cur, onPick, min, max) {
-    return h("div", { class: "pick" }, xDaysLeft().filter(d => (!min || d >= min) && (!max || d <= max)).map(d => h("button", { class: d === cur ? "on" : "", onclick: () => onPick(d) }, xDD(d))));
+    return h("div", { class: "pick" }, xDaysLeft(XEND).filter(d => (!min || d >= min) && (!max || d <= max)).map(d => h("button", { class: d === cur ? "on" : "", onclick: () => onPick(d) }, xDD(d))));
   }
   function xJobSheet(a) {
     const cur = effPerson(a), mv = xMove(a.id), back = () => xmasSheet("plan");
@@ -2063,18 +2068,59 @@
       const setMate = async (p) => { if ((p || null) !== (pm || null)) await store.writeDone(id, { id, xmate: true, tile: a.id, label: a.label, mate: p || null, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); back(); };
       kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Partner (optional)"), h("div", { class: "pick" }, h("button", { class: !pm ? "on" : "", onclick: () => setMate(null) }, "None"), R.order.filter(p => p !== cur).map(p => h("button", { class: p === pm ? "on" : "", onclick: () => setMate(p) }, R.people[p].label))));
       if (xRec(id) && !a.custom) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(id); back(); } }, "Back to the planned partner")); }
-    if (a.span) {
-      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Opens"), xDayChips(a.from, (d) => writeMove({ from: d, due: d > a.due ? d : a.due })));
-      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Done by"), xDayChips(a.due, (d) => writeMove({ from: a.from > d ? d : a.from, due: d })));
-      kids.push(h("p", { class: "note" }, "Opens and Done by on the same day = a one-day job."));
-    } else {
-      kids.push(h("div", { class: "label", style: "margin-top:12px" }, "Day"), xDayChips(a.date, (d) => writeMove({ day: d })));
-    }
-    if (mv) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xdate"); back(); } }, "Back to the planned day" + (a.span ? "s" : "") + " (" + (a.span ? xDD(a.base) + " to " + xDD(a.baseDue) : xDD(a.base)) + ")"));
+    kids.push(...xDateEls(a, writeMove));
+    if (mv) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteDone(a.id + ":xdate"); back(); } }, xBackDays(a)));
     kids.push(h("button", { class: "btn ghost", style: "margin-top:12px", onclick: () => sheetFor(a) }, "Open the job (tick, description, cover)"));
     kids.push(h("button", { class: "btn quiet", onclick: async () => { if (a.custom) await store.deleteXmas(a.custom); else { const id = a.id + ":xdrop"; await store.writeDone(id, { id, xdrop: true, tile: a.id, label: a.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); } back(); } }, a.custom ? "Delete this job" : "Take off the plan"));
     kids.push(h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
     sheet(...kids); S.sheetKeep = true;
+  }
+  // the dates part of a job sheet (Mama, 19 Dec 21:40: "make all the Christmas tasks editable even for date"):
+  // a one-day job gets Day + "Can be done until"; a job open over several days gets Opens + Done by. Any day from today to Sat 26.
+  function xDateEls(a, writeMove) {
+    if (a.span) return [h("div", { class: "label", style: "margin-top:12px" }, "Opens"), xDayChips(a.from, (d) => writeMove({ from: d, due: d > a.due ? d : a.due })),
+      h("div", { class: "label", style: "margin-top:12px" }, "Done by"), xDayChips(a.due, (d) => writeMove({ from: a.from > d ? d : a.from, due: d })),
+      h("p", { class: "note" }, "Opens and Done by on the same day = a one-day job.")];
+    return [h("div", { class: "label", style: "margin-top:12px" }, "Day"), xDayChips(a.date, (d) => writeMove({ day: d, from: d, due: d })),
+      h("div", { class: "label", style: "margin-top:12px" }, "Can be done until (optional)"), xDayChips(null, (d) => writeMove({ from: a.date, due: d }), E.addDays(a.date, 1))];
+  }
+  const xBackDays = (a) => "Back to the planned day" + (a.span && a.base !== a.baseDue ? "s (" + xDD(a.base) + " to " + xDD(a.baseDue) + ")" : " (" + xDD(a.base) + ")");
+  // one-per-person jobs (declutter, sheets, grooming): change the day or the name for everyone at once
+  function xGroupSheet(list) {
+    const a = list[0], back = () => xmasSheet("plan"), moved = list.filter(x => xMove(x.id)), renamed = list.filter(x => x.renamed);
+    const writeMove = async (o) => { for (const x of list) { const id = x.id + ":xdate"; await store.writeDone(id, Object.assign({ id, xdate: true, tile: x.id, label: x.label, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }, o)); } back(); };
+    const nameIn = h("input", { class: "xin xname", type: "text", value: a.label, autocomplete: "off", style: "flex:1;min-width:0;box-sizing:border-box;font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" });
+    const saveName = async () => { const t = nameIn.value.trim(); if (!t || t === a.label) return;
+      for (const x of list) { const id = x.id + ":xname"; if (t === x.baseLabel) await store.deleteDone(id); else await store.writeDone(id, { id, xname: true, tile: x.id, text: t, label: t, minutes: 0, counts: false, by: S.me, at: new Date().toISOString() }); }
+      back(); };
+    nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter") saveName(); });
+    const kids = [h("h3", {}, a.label + " · all " + list.length), h("p", { class: "note" }, list.map(x => plabel(effPerson(x))).join(", ") + ". Changes here apply to everyone. To change one person, tap their row in the list."),
+      h("div", { class: "label" }, "Name"), h("div", { style: "display:flex;gap:8px;align-items:center" }, nameIn, h("button", { class: "btn sm", onclick: saveName }, "Save")),
+      renamed.length ? h("button", { class: "btn quiet sm", onclick: async () => { for (const x of renamed) await store.deleteDone(x.id + ":xname"); back(); } }, "Back to \"" + a.baseLabel + "\"") : null,
+      h("p", { class: "note" }, a.span ? (a.from === a.due ? xDD(a.due) + " only" : "Opens " + xDD(a.from) + " · any day until " + xDD(a.due)) : xDD(a.date)),
+      ...xDateEls(a, writeMove)];
+    if (moved.length) kids.push(h("button", { class: "btn quiet sm", onclick: async () => { for (const x of moved) await store.deleteDone(x.id + ":xdate"); back(); } }, xBackDays(a)));
+    kids.push(h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
+    sheet(...kids); S.sheetKeep = true;
+  }
+  // 🍪 a claimed prăjitură: Mama moves its day (the baker's To-do moves with it)
+  function xBakeDaySheet(x) {
+    const back = () => xmasSheet("plan");
+    const move = async (d) => { await store.writeXmas(Object.assign({}, x, { date: d })); const t = S.todos.find(y => y.id === xBakeTodo(x)); if (t) await store.writeTodo(Object.assign({}, t, { date: d })); back(); };
+    sheet(h("h3", {}, "🍪 " + x.text), h("p", { class: "note" }, plabel(x.by) + " makes it. Which day?"), h("div", { class: "label" }, "Day"), xDayChips(x.date, move),
+      h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
+    S.sheetKeep = true;
+  }
+  // 🌲 decorate the tree + make the wreath: the day they show on (planned Sun 20, with the tree)
+  const XDECO_DAY = "2026-12-20";
+  const xDecoDay = () => { const r = (S.xmas || []).find(y => y.id === "xmas_decoday" && !y.deleted); return (r && r.day) || XDECO_DAY; };
+  function xDecoSheet() {
+    const back = () => xmasSheet("plan"), cur = xDecoDay();
+    sheet(h("h3", {}, "🌲 Decorate the tree, make the wreath"), h("p", { class: "note" }, "Together, once the tree is home. Which day?"), h("div", { class: "label" }, "Day"),
+      xDayChips(cur, async (d) => { if (d === XDECO_DAY) await store.deleteXmas("xmas_decoday"); else await store.writeXmas({ id: "xmas_decoday", xmas: true, kind: "decoday", day: d, at: new Date().toISOString() }); render(); back(); }),
+      cur !== XDECO_DAY ? h("button", { class: "btn quiet sm", onclick: async () => { await store.deleteXmas("xmas_decoday"); render(); back(); } }, "Back to the planned day (" + xDD(XDECO_DAY) + ")") : null,
+      h("button", { class: "btn quiet", onclick: back }, "Back to the list"));
+    S.sheetKeep = true;
   }
   function xAddJobSheet() {
     const f = { who: "Mama", mate: null, day: xDaysLeft()[0], until: null, minutes: 30 };
@@ -2088,7 +2134,7 @@
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Day"));
       box.appendChild(xDayChips(f.day, (d) => { f.day = d; if (f.until && f.until <= d) f.until = null; draw(); }));
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Can be done until (optional)"));
-      box.appendChild(h("div", { class: "pick" }, h("button", { class: !f.until ? "on" : "", onclick: () => { f.until = null; draw(); } }, "That day only"), xDaysLeft().filter(d => d > f.day).map(d => h("button", { class: d === f.until ? "on" : "", onclick: () => { f.until = d; draw(); } }, xDD(d)))));
+      box.appendChild(h("div", { class: "pick" }, h("button", { class: !f.until ? "on" : "", onclick: () => { f.until = null; draw(); } }, "That day only"), xDaysLeft(XEND).filter(d => d > f.day).map(d => h("button", { class: d === f.until ? "on" : "", onclick: () => { f.until = d; draw(); } }, xDD(d)))));
       box.appendChild(h("div", { class: "label", style: "margin-top:12px" }, "Minutes (for the ledger)"));
       box.appendChild(h("div", { class: "pick" }, [0, 15, 30, 45, 60, 90, 120].map(m => h("button", { class: m === f.minutes ? "on" : "", onclick: () => { f.minutes = m; draw(); } }, String(m))))); };
     draw();
@@ -2106,7 +2152,7 @@
       h("div", { class: "label" }, "📋 Master list · day by day"),
       h("p", { class: "note" }, isMgr() ? "Tap a job to change who, change the day, or take it off. Daily jobs, the dinner chain and laundry stay every day." : "Tap a job to open it. Only Mama changes who and when. Daily jobs, the dinner chain and laundry stay every day."),
       xMaster(),
-      h("div", { class: "label", style: "margin-top:14px" }, "🌲 Sun 20 · decorate the tree, make the wreath · together"), h("div", { class: "list" }, deco),
+      h("div", { class: "label", style: "margin-top:14px" }, "🌲 " + xDD(xDecoDay()) + " · decorate the tree, make the wreath · together"), h("div", { class: "list" }, deco),
       isMgr() ? h("button", { class: "btn quiet sm", style: "margin-top:16px", onclick: async () => { await store.writeSettings({ xmas: !xmasOn() }); refreshXmas(true); } }, xmasOn() ? "🎄 Christmas look is on · turn it off" : "🎄 Christmas look is off · turn it on") : null);
   }
   function xLetterSheet() {
@@ -2138,7 +2184,7 @@
   function xBakePane() {
     const items = xOf("bake");
     return h("div", {}, h("p", { class: "note" }, "Add a prăjitură, or claim one. Put what yours needs on the 🛒 list by Sun 20: Tata shops on Mon 21."), xAddRow("bake", "e.g. cornulețe"),
-      items.length ? h("div", { class: "list", style: "margin-top:10px" }, items.map(x => { const mine = x.by && (x.by === S.me || isMgr() || isBoard()); const day = (XBAKE.find(b => b[0] === x.date) || [])[1];
+      items.length ? h("div", { class: "list", style: "margin-top:10px" }, items.map(x => { const mine = x.by && (x.by === S.me || isMgr() || isBoard()); const day = (XBAKE.find(b => b[0] === x.date) || [])[1] || (x.date ? xDD(x.date) : null);
         return h("div", { class: "li xbake", style: x.by ? "border-left:5px solid " + PCOL[x.by] : "" }, h("div", { class: "stxt" }, x.text, h("span", { class: "swho" }, x.by ? [pdot(x.by), plabel(x.by) + (day ? " · " + day : "")] : "nobody yet")),
           !x.by ? h("button", { class: "btn sm", onclick: () => xClaim(x) }, "I'll make it") : mine ? h("button", { class: "btn quiet sm", onclick: () => xUnclaim(x) }, "Let it go") : null,
           xDelBtn(x, () => (x.by ? store.deleteTodo(xBakeTodo(x)) : null))); })) : h("p", { class: "note", style: "margin-top:10px" }, "Nothing on the list yet."));
