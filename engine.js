@@ -170,7 +170,7 @@
       const gp = gpPlan[d];
       if (gp && rules.people[gp]) mk({ kind: "fixed", chore: "grandparents", label: "Grandparents", person: gp, date, due: date, minutes: 60, fixed: true });
       else if (gp !== "brother") mk({ kind: "fixed", chore: "grandparents", label: "Grandparents", person: null, note: "nobody free", date, due: date, minutes: 0, counts: false, unassigned: true });
-      if (d === "Fri") for (const p of rules.order) mk({ kind: "own", chore: "menu", label: "Menu idea", person: p, date, due: date, minutes: 0, counts: false, own: true, closes: settings.menuCloses });
+      // Menu idea (Friday, everyone) removed: Mama, 19 Dec 2026
       for (const p of rules.order) if (p !== "Tata") mk({ kind: "own", chore: "roomReset", label: "My Room Reset", person: p, date, due: date, minutes: B.S, own: true, counts: false, quiet: true });
     });
 
@@ -231,7 +231,7 @@
     // ---- own weekly ----  (no Inbox to Library for Tata: Mama, 7 Nov 23:20)
     for (const p of rules.order) {
       if (p !== "Tata") mk({ kind: "own", chore: "roomDeep", label: "My Room Deep", person: p, due: sun, window: "wknd", minutes: B.L, own: true, counts: false });
-      if (p !== "Tata") mk({ kind: "own", chore: "filing", label: "Inbox to Library", person: p, date: dates[5], due: dates[5], minutes: B.S, own: true, counts: false });
+      // Inbox to Library removed: Mama, 19 Dec 2026
       if (job === 3 && p !== "Tata") mk({ kind: "own", chore: "roomDeclutter", label: "My Room Declutter", person: p, due: sun, window: "wknd", minutes: B.L, own: true, counts: false });
     }
     mk({ kind: "fixed", chore: "admin", label: "Admin", person: "Mama", date: sun, due: sun, minutes: B.XL, fixed: true });
