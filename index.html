@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795697000"></script>
-<script src="./engine.js?v=1795697000"></script>
-<script>window.VATRA_BUILD="1795697000";</script>
+<script src="./rules.js?v=1795698000"></script>
+<script src="./engine.js?v=1795698000"></script>
+<script>window.VATRA_BUILD="1795698000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -798,7 +798,7 @@
     const byLoad = {}; for (const m of moves) if (m.move) byLoad[m.load] = m.date;
     const cancelled = new Set(moves.filter(m => m.cancel).map(m => m.load));
     // Inbox to Library and Menu idea are gone from every week, stored ones too; one that was ticked stays in the records (Mama, 19 Dec 22:00: "we haven't been doing it")
-    const GONE = ["filing", "menu"], goneOk = (a) => !GONE.includes(a.chore) || (S.done[a.id] && !S.done[a.id].deleted);
+    const GONE = ["filing", "menu", "filters"] /* Filters: Mama, 19 Dec 22:16 */, goneOk = (a) => !GONE.includes(a.chore) || (S.done[a.id] && !S.done[a.id].deleted);
     const w = Object.assign({}, wkDoc, { assignments: wkDoc.assignments.filter(goneOk).filter(a => !(HIDE_TATA.includes(a.chore) && a.person === "Tata") && (a.load == null || !cancelled.has(a.load)) && !(R.startDate && (a.date || a.due) < R.startDate)).map(a => {
       if (PP[a.id]) a = Object.assign({}, a, { date: PP[a.id], due: PP[a.id], postponedFrom: a.date });
       if (a.load == null || byLoad[a.load] == null) return a;

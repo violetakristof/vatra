@@ -205,7 +205,7 @@
     if (job === 1) mk({ kind: "monthly", chore: "car", label: "Car", person: "Corvin", due: sun, window: "wknd", minutes: B.L, fixed: true });
     if (job === 2) mk({ kind: "monthly", chore: "windows", label: "Windows and mirrors", person: lowest(pool.filter(p => !wkAway(p)), "win"), due: sun, window: "wknd", minutes: B.L });
     if (job === 3) mk({ kind: "monthly", chore: "cubbies", label: "Cubbies", person: lowest(pool.filter(p => !wkAway(p)), "cub"), due: sun, window: "wknd", minutes: B.M });
-    if (job === 0) mk({ kind: "monthly", chore: "filters", label: "Filters", person: "Tata", due: sun, window: "wknd", minutes: B.S, fixed: true }); // always Tata (Mama, 7 Nov 22:43)
+    // Filters (monthly, Tata) removed: Mama, 19 Dec 2026
 
     // ---- laundry loads: scheduled, assigned, chained ----
     const lDays = settings.laundryDays || ["Mon", "Wed", "Fri"];
