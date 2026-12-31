@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1796700000"></script>
-<script src="./engine.js?v=1796700000"></script>
-<script>window.VATRA_BUILD="1796700000";</script>
+<script src="./rules.js?v=1796701000"></script>
+<script src="./engine.js?v=1796701000"></script>
+<script>window.VATRA_BUILD="1796701000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2553,14 +2553,22 @@
   const habId = (x, p, d) => "hab_" + x.key + "_" + p + "_" + d;
   const habSet = (x, p, d, extra) => store.writeGym(Object.assign({ id: habId(x, p, d), gym: true, kind: "habit", habit: x.key, person: p, date: d, by: S.me, at: new Date().toISOString() }, extra || {}));
   const podsLeft = (x, p, wk) => POD_MAX - habOf(x, p, wk).filter(d => d.via === "podcast").length;
+  // days of this week above the chips: pick an earlier one and the taps mark that day (Mama, 31 Dec 00:12: "make it possible to go back in the week to mark a habit done")
+  // back to today on a tab change, when Vatra is reopened, or when the day changes
+  const habDays = () => wkDates(monday()).filter(d => d <= S.today);
+  const habDay = () => S._habDay && habDays().includes(S._habDay) ? S._habDay : S.today;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) S._habDay = null; else if (S.me && S.tab === "mine") render(); });
   function habitStrip(p) {
-    const wk = monday(), hs = habitsFor(p);
-    const chip = (x) => { const v = habOf(x, p, wk), today = v.find(d => d.date === S.today); let held = false; // a hold opens the sheet; the click that follows the release must not tick the habit
+    const wk = monday(), hs = habitsFor(p), day = habDay(), back = day !== S.today, days = habDays();
+    const chip = (x) => { const v = habOf(x, p, wk), today = v.find(d => d.date === day); let held = false; // a hold opens the sheet; the click that follows the release must not tick the habit
       const b = h("button", { title: x.label + " · tap again to undo · hold for the week", style: "min-height:76px;min-width:0;border-radius:14px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;" + (today ? "border:1.5px solid var(--green);background:var(--green);color:#fff" : "border:1.5px dashed var(--soft2);background:var(--card);color:var(--ink)"),
-        onclick: () => { if (held) { held = false; return; } if (x.key === "gym") return gymSheet(p); if (x.read) return habitSheet(x, p); if (today) store.deleteGym(today.id); else habSet(x, p, S.today); } },
+        onclick: () => { if (held) { held = false; return; } if (x.key === "gym") return gymSheet(p, day); if (x.read) return habitSheet(x, p, day); if (today) store.deleteGym(today.id); else habSet(x, p, day); } },
         h("span", { style: "font-size:20px;line-height:1" }, x.icon), h("span", { style: "font-size:12px;font-weight:700;line-height:1.15;text-align:center" }, x.label), h("span", { style: "font-size:11px;" + (today ? "" : "color:var(--mute)") }, v.length + " of " + x.goal + (x.key === "gym" && gymBank(p, wk) ? " +1" : "")));
-      if (x.key !== "gym") longPress(b, () => { held = true; setTimeout(() => { held = false; }, 900); habitSheet(x, p); }); return b; };
-    return h("div", { style: "margin-bottom:12px" }, h("div", { class: "label", style: "display:flex;justify-content:space-between" }, h("span", {}, "Habits"), h("span", { style: "font-weight:500;text-transform:none;letter-spacing:0" }, "tap = done · tap again = undo · hold = week")),
+      if (x.key !== "gym") longPress(b, () => { held = true; setTimeout(() => { held = false; }, 900); habitSheet(x, p, day); }); return b; };
+    return h("div", { style: "margin-bottom:12px" }, h("div", { class: "label", style: "display:flex;justify-content:space-between" }, h("span", {}, "Habits"), h("span", { style: "font-weight:500;text-transform:none;letter-spacing:0" }, "tap = done · tap again = undo")),
+      days.length > 1 ? h("div", { class: "habdays", style: "display:grid;grid-template-columns:repeat(" + days.length + ",minmax(0,1fr));gap:4px;margin-bottom:6px" }, days.map(d => { const on = d === day, t = d === S.today;
+        return h("button", { "aria-pressed": on ? "true" : "false", title: fmtDay(d), style: "min-height:40px;min-width:0;padding:4px 1px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;border:1.5px solid " + (on ? "var(--ink)" : "var(--line)") + ";background:" + (on ? "var(--ink)" : "var(--card)") + ";color:" + (on ? "var(--onink)" : "var(--ink)"), onclick: () => { S._habDay = t ? null : d; render(); } }, t ? "Today" : E.dow(d)); })) : null,
+      back ? h("div", { class: "note", style: "margin:0 0 6px;font-weight:700;color:var(--ink)" }, "Marking " + fmtDay(day) + ". Tap Today to go back.") : null,
       (() => { const kids = hs.map(chip); if (S.me === p && personalCount(p) < PERSONAL_MAX) kids.push(h("button", { title: "Add a habit of your own", style: "min-height:76px;min-width:0;border-radius:14px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:1.5px dotted var(--soft2);background:transparent;color:var(--mute)", onclick: () => addHabitSheet(p) }, h("span", { style: "font-size:22px;line-height:1" }, "＋"), h("span", { style: "font-size:12px;font-weight:700" }, "My own")));
         return h("div", { style: "display:grid;grid-template-columns:repeat(" + Math.min(kids.length, 5) + ",minmax(0,1fr));gap:6px" }, kids); })());
   }
@@ -2795,7 +2803,7 @@
       longPress(c, () => daySheet(p)); return c;
     }));
     const tabList = isBoard() ? [["tonight", "Tonight"], ["week", "This week"], ["sunday", "Review"]] : [["mine", "Mine"], ["tonight", "Tonight"], ["week", "This week"], ["sunday", "Review"]];
-    const tabs = h("div", { class: "tabs seg", style: "--n:" + tabList.length }, tabList.map(([k, l]) => h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; S.vday = null; render(); } }, l)));
+    const tabs = h("div", { class: "tabs seg", style: "--n:" + tabList.length }, tabList.map(([k, l]) => h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; S.vday = null; S._habDay = null; render(); } }, l)));
     const me = S.me ? (() => { const sw = () => { localStorage.removeItem("vatra.me"); S.me = null; render(); }; const b = h("button", { class: "mepill", title: isBoard() ? "Hold to change this device" : "Switch person", onclick: isBoard() ? null : sw }, "👤 " + ((R.people[S.me] || {}).label || "Kitchen board"), isBoard() ? null : h("span", { class: "swl" }, " · switch")); if (isBoard()) longPress(b, sw); return b; })() : null;
     const u = shopOpenItems().filter(x => isUrg(x)).length;
     const acts = h("div", { class: "topbtns" }, me,
