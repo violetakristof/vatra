@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1796701000"></script>
-<script src="./engine.js?v=1796701000"></script>
-<script>window.VATRA_BUILD="1796701000";</script>
+<script src="./rules.js?v=1796702000"></script>
+<script src="./engine.js?v=1796702000"></script>
+<script>window.VATRA_BUILD="1796702000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2466,7 +2466,7 @@
   // Everyone but Maya logs visits (one per day, optional note). Sofia and Corvin: per week (Sun to Sat), 4+ visits = Mama pays,
   // 3 = they pay half the week, fewer = they pay the week. A week is the monthly fee / 4. Mama and Tata just log.
   const GYM_FEE = { Sofia: 212, Corvin: 28.73 }, GYM_GOAL = 4, GYM_FROM = "2026-11-16"; // first counted week: Sun 15 to Sat 21 Nov
-  const gymPeople = () => R.order.filter(p => p !== "Maya");
+  const gymPeople = () => R.order.filter(p => p !== "Maya" && !habOff("gym", p));
   const gymMoney = (n) => "$" + n.toFixed(2);
   const gymOf = (p, wk) => S.gym.filter(x => x.kind === "visit" && !x.deleted && x.person === p && weekOfDate(x.date) === wk).sort((a, b) => (a.date < b.date ? -1 : 1));
   const gymOwes = (p, n) => { const f = GYM_FEE[p]; if (!f) return 0; return n >= GYM_GOAL ? 0 : n === GYM_GOAL - 1 ? f / 8 : f / 4; };
@@ -2532,8 +2532,53 @@
   // personal habits: anyone adds their own with the ＋ chip (Mama, 15 Nov 20:39). Only that person sees them, they are not in the Review grid, at most PERSONAL_MAX each.
   const PERSONAL_MAX = 2, HAB_ICONS = ["⭐", "🧘", "💧", "🎹", "🗣️", "✍️", "🚶", "😴", "🥗", "📚"];
   const habDefs = (p) => S.gym.filter(d => d.kind === "habitdef" && !d.deleted && d.person === p).sort((a, b) => (a.at < b.at ? -1 : 1)).map(d => ({ key: d.id, defId: d.id, icon: d.icon || "⭐", label: d.label, goal: d.goal || 7, personal: true }));
-  const habitsFor = (p) => HABITS.filter(x => (!x.only || x.only.includes(p)) && !(x.not || []).includes(p)).concat(habDefs(p));
-  const personalCount = (p) => HABITS.filter(x => x.only && x.only.includes(p)).length + habDefs(p).length;
+  // Mama can remove or change the built-in habits (31 Dec 00:17: "make habits editable, like I can remove the ones I want").
+  // settings/main.habits = { off: { key: [people] }, edit: { key: { label, icon, goal } } }. Ticks are never deleted, so Put back restores all.
+  const habCfg = () => (S.settings || {}).habits || {};
+  const habOff = (key, p) => ((habCfg().off || {})[key] || []).includes(p);
+  const habList = () => HABITS.map(x => Object.assign({}, x, (habCfg().edit || {})[x.key] || {}));
+  const habFor = (x, p) => (!x.only || x.only.includes(p)) && !(x.not || []).includes(p);
+  const habitsFor = (p) => habList().filter(x => habFor(x, p) && !habOff(x.key, p)).concat(habDefs(p));
+  const personalCount = (p) => HABITS.filter(x => x.only && x.only.includes(p) && !habOff(x.key, p)).length + habDefs(p).length;
+  async function habSetOff(x, people, off) { const o = Object.assign({}, habCfg().off || {}); const cur = (o[x.key] || []).filter(q => !people.includes(q)); o[x.key] = off ? cur.concat(people) : cur; await store.writeSettings({ habits: Object.assign({}, habCfg(), { off: o }) }); }
+  function habitsEditSheet() {
+    const p = S.me, mgr = isMgr(), again = () => habitsEditSheet();
+    const btn = (t, fn, red) => h("button", { class: "btn quiet sm", style: red ? "color:var(--red);border-color:var(--red)" : "", onclick: fn }, t);
+    const row = (x) => { const box = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" });
+      const family = !x.personal && !x.only;
+      const base = () => { box.innerHTML = ""; if (!x.personal && !mgr) return; box.appendChild(btn("✎ Edit", () => habitEditSheet(x)));
+        box.appendChild(btn("✕ Remove", async () => {
+          if (x.personal) { box.innerHTML = ""; box.appendChild(btn("Remove for good", async () => { await store.deleteGym(x.defId); again(); }, true)); box.appendChild(btn("Keep", base)); return; }
+          if (!family || x.key === "gym") { await habSetOff(x, [p], true); again(); return; } // gym stays for the others: it decides who pays
+          box.innerHTML = ""; box.appendChild(btn("Only for me", async () => { await habSetOff(x, [p], true); again(); })); box.appendChild(btn("For everyone", async () => { await habSetOff(x, R.order.filter(q => habFor(x, q)), true); again(); }, true)); box.appendChild(btn("Keep", base));
+        }, true)); };
+      base();
+      return h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, x.goal + " a week · " + (family ? "family habit" : "only you"))), box); };
+    const gone = mgr ? habList().map(x => [x, R.order.filter(q => habFor(x, q) && habOff(x.key, q))]).filter(([, g]) => g.length) : [];
+    const list = habitsFor(p);
+    sheet(h("h3", {}, "✎ My habits"), h("p", { class: "note" }, mgr ? "Removing hides a habit; past ticks are kept. Changing a family habit changes it for everyone." : "You can change or remove your own habits. Family habits are set by Mama."),
+      list.length ? h("div", { class: "list" }, list.map(row)) : h("p", { class: "note" }, "No habits."),
+      gone.length ? h("div", {}, h("div", { class: "label" }, "Removed"), h("div", { class: "list" }, gone.map(([x, g]) => h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, "removed for " + (!x.only && g.length > 1 ? "everyone" : g.map(q => R.people[q].label).join(", ")))), btn("Put back", async () => { await habSetOff(x, g, false); again(); }))))) : null,
+      personalCount(p) < PERSONAL_MAX ? h("button", { class: "btn quiet", style: "margin-top:10px", onclick: () => addHabitSheet(p) }, "＋ My own habit") : null);
+    S.sheetKeep = true;
+  }
+  function habitEditSheet(x) {
+    const st = { goal: x.goal, icon: x.icon }, orig = HABITS.find(y => y.key === x.key), fixedGoal = x.key === "gym";
+    const inp = h("input", { type: "text", maxlength: "18", enterkeyhint: "done", style: "width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-sizing:border-box" }); inp.value = x.label;
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+    const pick = (key, opts) => { const box = h("div", { class: "pick" }); const draw = () => { box.innerHTML = ""; for (const v of opts) box.appendChild(h("button", { class: st[key] === v ? "on" : "", onclick: () => { st[key] = v; draw(); } }, String(v))); }; draw(); return box; };
+    const setEdit = async (v) => { const e = Object.assign({}, habCfg().edit || {}); if (v) e[x.key] = v; else delete e[x.key]; await store.writeSettings({ habits: Object.assign({}, habCfg(), { edit: e }) }); };
+    const save = async () => { const label = inp.value.trim(); if (!label) { inp.focus(); return; }
+      if (x.personal) { const d = S.gym.find(y => y.id === x.defId); if (d) await store.writeGym(Object.assign({}, d, { label, icon: st.icon, goal: st.goal })); }
+      else await setEdit(Object.assign({ label, icon: st.icon }, fixedGoal ? {} : { goal: st.goal }));
+      habitsEditSheet(); };
+    sheet(h("h3", {}, "✎ " + x.label), !x.personal && !x.only ? h("p", { class: "note" }, "Changes it for everyone.") : null,
+      h("div", {}, h("div", { class: "label" }, "Name"), inp),
+      fixedGoal ? h("p", { class: "note" }, "The goal stays " + GYM_GOAL + " a week: it decides who pays the gym.") : h("div", {}, h("div", { class: "label" }, "How many days a week"), pick("goal", [1, 2, 3, 4, 5, 6, 7])),
+      h("div", {}, h("div", { class: "label" }, "Icon"), pick("icon", [...new Set([orig ? orig.icon : x.icon, x.icon].concat(HAB_ICONS))])),
+      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" }, h("button", { class: "btn", onclick: save }, "Save"), orig && (habCfg().edit || {})[x.key] ? h("button", { class: "btn quiet", onclick: async () => { await setEdit(null); habitsEditSheet(); } }, "Back to the original") : null, h("button", { class: "btn quiet", onclick: habitsEditSheet }, "Cancel")));
+    S.sheetKeep = true;
+  }
   function addHabitSheet(p) {
     const st = { goal: 7, icon: HAB_ICONS[0] };
     const inp = h("input", { type: "text", placeholder: "e.g. Stretch, Duolingo, Piano", maxlength: "18", enterkeyhint: "done", style: "width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-sizing:border-box" });
@@ -2565,7 +2610,7 @@
         onclick: () => { if (held) { held = false; return; } if (x.key === "gym") return gymSheet(p, day); if (x.read) return habitSheet(x, p, day); if (today) store.deleteGym(today.id); else habSet(x, p, day); } },
         h("span", { style: "font-size:20px;line-height:1" }, x.icon), h("span", { style: "font-size:12px;font-weight:700;line-height:1.15;text-align:center" }, x.label), h("span", { style: "font-size:11px;" + (today ? "" : "color:var(--mute)") }, v.length + " of " + x.goal + (x.key === "gym" && gymBank(p, wk) ? " +1" : "")));
       if (x.key !== "gym") longPress(b, () => { held = true; setTimeout(() => { held = false; }, 900); habitSheet(x, p, day); }); return b; };
-    return h("div", { style: "margin-bottom:12px" }, h("div", { class: "label", style: "display:flex;justify-content:space-between" }, h("span", {}, "Habits"), h("span", { style: "font-weight:500;text-transform:none;letter-spacing:0" }, "tap = done · tap again = undo")),
+    return h("div", { style: "margin-bottom:12px" }, h("div", { class: "label", style: "display:flex;justify-content:space-between;align-items:center;gap:8px" }, h("span", {}, "Habits"), h("span", { style: "flex:1;text-align:right;font-weight:500;text-transform:none;letter-spacing:0" }, "tap = done · tap again = undo"), h("button", { class: "btn quiet sm", style: "text-transform:none;letter-spacing:0;white-space:nowrap", onclick: habitsEditSheet }, "✎ Edit")),
       days.length > 1 ? h("div", { class: "habdays", style: "display:grid;grid-template-columns:repeat(" + days.length + ",minmax(0,1fr));gap:4px;margin-bottom:6px" }, days.map(d => { const on = d === day, t = d === S.today;
         return h("button", { "aria-pressed": on ? "true" : "false", title: fmtDay(d), style: "min-height:40px;min-width:0;padding:4px 1px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;border:1.5px solid " + (on ? "var(--ink)" : "var(--line)") + ";background:" + (on ? "var(--ink)" : "var(--card)") + ";color:" + (on ? "var(--onink)" : "var(--ink)"), onclick: () => { S._habDay = t ? null : d; render(); } }, t ? "Today" : E.dow(d)); })) : null,
       back ? h("div", { class: "note", style: "margin:0 0 6px;font-weight:700;color:var(--ink)" }, "Marking " + fmtDay(day) + ". Tap Today to go back.") : null,
@@ -2602,10 +2647,10 @@
   }
   function habitGrid(W) {
     if (W.week < GYM_FROM) return null;
-    const hs = HABITS.filter(x => !x.only), cell = "min-height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:15px;";
+    const hs = habList().filter(x => !x.only && R.order.some(p => habFor(x, p) && !habOff(x.key, p))), cell = "min-height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:15px;";
     const kids = [h("div", {})].concat(R.order.map(p => h("div", { style: "font-weight:700;font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis" }, R.people[p].label)));
     for (const x of hs) { kids.push(h("div", {}, h("div", { style: "font-weight:700;font-size:13px" }, x.icon + " " + x.label), h("div", { class: "s", style: "font-size:11px" }, "goal " + x.goal)));
-      for (const p of R.order) { if ((x.not || []).includes(p)) { kids.push(h("div", { style: cell + "color:var(--mute);font-weight:500" }, "–")); continue; }
+      for (const p of R.order) { if ((x.not || []).includes(p) || habOff(x.key, p)) { kids.push(h("div", { style: cell + "color:var(--mute);font-weight:500" }, "–")); continue; }
         const n = habOf(x, p, W.week).length, bk = x.key === "gym" ? gymBank(p, W.week) : 0, met = n + bk >= x.goal;
         kids.push(h("button", { style: cell + (met ? "border:1.5px solid var(--green);background:var(--green);color:#fff" : "border:1.5px solid var(--line);background:var(--card);color:var(--ink)"), title: R.people[p].label + " · " + x.label, onclick: () => (W.week === monday() ? habitSheet(x, p) : null) }, String(n) + (bk ? "+1" : ""))); } }
     return h("div", {}, h("div", { style: "display:grid;grid-template-columns:minmax(84px,1.5fr) repeat(" + R.order.length + ",minmax(0,1fr));gap:6px;align-items:center" }, kids),
