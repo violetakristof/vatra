@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1796702000"></script>
-<script src="./engine.js?v=1796702000"></script>
-<script>window.VATRA_BUILD="1796702000";</script>
+<script src="./rules.js?v=1796702100"></script>
+<script src="./engine.js?v=1796702100"></script>
+<script>window.VATRA_BUILD="1796702100";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2553,7 +2553,7 @@
           box.innerHTML = ""; box.appendChild(btn("Only for me", async () => { await habSetOff(x, [p], true); again(); })); box.appendChild(btn("For everyone", async () => { await habSetOff(x, R.order.filter(q => habFor(x, q)), true); again(); }, true)); box.appendChild(btn("Keep", base));
         }, true)); };
       base();
-      return h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, x.goal + " a week · " + (family ? "family habit" : "only you"))), box); };
+      return h("div", { class: "li", style: "flex-wrap:wrap" }, h("div", { style: "flex:1 0 135px" }, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, x.goal + " a week · " + (family ? "family habit" : "only you"))), box); };
     const gone = mgr ? habList().map(x => [x, R.order.filter(q => habFor(x, q) && habOff(x.key, q))]).filter(([, g]) => g.length) : [];
     const list = habitsFor(p);
     sheet(h("h3", {}, "✎ My habits"), h("p", { class: "note" }, mgr ? "Removing hides a habit; past ticks are kept. Changing a family habit changes it for everyone." : "You can change or remove your own habits. Family habits are set by Mama."),
