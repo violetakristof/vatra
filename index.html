@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1795698000"></script>
-<script src="./engine.js?v=1795698000"></script>
-<script>window.VATRA_BUILD="1795698000";</script>
+<script src="./rules.js?v=1796700000"></script>
+<script src="./engine.js?v=1796700000"></script>
+<script>window.VATRA_BUILD="1796700000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1204,7 +1204,7 @@
   const kindOf = (a) => a.optional ? "opt" : (a.chore === "roomReset" || a.kind === "zone" || a.bathDay) ? "must" : (a.quiet || a.chore === "digital") ? "habit" : "must";
   function fx(el, a) {
     if (!el || !a) return el;
-    const f = freqOf(a); el.classList.add("fx-" + f.k); if (a.xmas) el.classList.add("xm");
+    const f = freqOf(a); el.classList.add("fx-" + f.k); if (a.xmas && xmasOn()) el.classList.add("xm");
     const anchor = el.querySelector(".n") || el.querySelector(".k");
     { const pe = a.mate ? xPairEl(a) : null; if (pe && anchor && anchor.parentNode) anchor.parentNode.insertBefore(pe, anchor.nextSibling); }
     // frequency text dropped, the colour stripe says it (Mama, 7 Nov 21:15); asks keep theirs ("🎁 Earn it · by …")
@@ -1948,7 +1948,7 @@
   }
   // ---------- 🎄 Christmas edition: look, plan and lists (Mama, 16 Dec 2026) ----------
   // The look is a colour scheme only (settings/main.xmas, Mama's switch in the 🎄 sheet). The lists are off the game: no minutes, never late.
-  const xmasOn = () => (S.settings || {}).xmas !== false;
+  const xmasOn = () => (S.settings || {}).xmas === true; // off since 31 Dec 2026 (Mama: "christmas is over"): look, 🎄 button, characters, Santa's list, 🎄 tile marks. Data and the plan of the 14 and 21 Dec weeks stay. settings/main.xmas = true brings it back
   const XDAYS = [
     ["2026-12-16", "Test evening: everyone has a test job to meet their character. The plan starts tomorrow."],
     ["2026-12-17", "Room declutter opens, everyone. Maya: drive to Adi today and bring everything home."],
@@ -1969,7 +1969,7 @@
   const xCanDel = (x) => isBoard() || isMgr() || x.from === S.me;
   const xBack = () => { xmasSheet(); };
   function xBanner(day) {
-    day = day || S.today; const t = XDAYS.find(d => d[0] === day); if (!t) return null;
+    if (!xmasOn()) return null; day = day || S.today; const t = XDAYS.find(d => d[0] === day); if (!t) return null;
     return h("button", { class: "xbanner", onclick: () => xmasSheet("plan") }, h("b", {}, day === S.today ? "🎄 Today" : "🎄 " + xShort(day), xSleeps() ? h("em", {}, "🎅 " + xSleeps()) : null), h("span", {}, (day >= "2026-12-17" && xDayText(day)) || t[1]));
   }
   // the banner's line, from the master list as it stands (so Mama's changes show): what opens or happens that day, what closes
@@ -2801,7 +2801,7 @@
     const acts = h("div", { class: "topbtns" }, me,
       /* 🙋 Ask left the top bar: ➕ To-do has a "Counts as a job" switch instead (Mama, 11 Nov 13:56) */
       h("button", { class: "ibtn lbl" + (u ? " shopurg" : ""), title: "Shopping list", onclick: shopSheet }, u ? "🛒 Shop " + u + "!" : "🛒 Shop"),
-      h("button", { class: "ibtn xmasbtn", title: "Christmas: plan, letters to Santa, baking, movies, activities", onclick: () => xmasSheet() }, "🎄"),
+      !xmasOn() ? null : h("button", { class: "ibtn xmasbtn", title: "Christmas: plan, letters to Santa, baking, movies, activities", onclick: () => xmasSheet() }, "🎄"),
       isBoard() ? null : h("button", { class: "ibtn aa", title: "Text size · " + Math.round(zoomNow() * 100) + "%", onclick: zoomNext }, "Aa"),
       h("button", { class: "ibtn", title: themeNow() === "dark" ? "Light mode" : "Dark mode", onclick: themeNext }, themeNow() === "dark" ? "☀️" : "🌙"));
     // ⋯ menu removed (Mama, 8 Nov 01:51): no Ideas / Rewards / Import on screen; text size is set per person (TEXT_SIZE)
