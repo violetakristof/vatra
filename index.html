@@ -468,9 +468,9 @@
   @keyframes slhover { from { transform:translateY(0) rotate(-8deg); } to { transform:translateY(12px) rotate(6deg); } } @keyframes slscrib { from { transform:translate(0, 0) rotate(-6deg); } to { transform:translate(22px, 6px) rotate(8deg); } } @keyframes slgo { to { opacity:0; transform:translateY(-20px); } }
   @media (prefers-reduced-motion: reduce) { .slbox *, .slbox { animation:none !important; } }
 </style>
-<script src="./rules.js?v=1796702100"></script>
-<script src="./engine.js?v=1796702100"></script>
-<script>window.VATRA_BUILD="1796702100";</script>
+<script src="./rules.js?v=1796703000"></script>
+<script src="./engine.js?v=1796703000"></script>
+<script>window.VATRA_BUILD="1796703000";</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2535,10 +2535,16 @@
   // Mama can remove or change the built-in habits (31 Dec 00:17: "make habits editable, like I can remove the ones I want").
   // settings/main.habits = { off: { key: [people] }, edit: { key: { label, icon, goal } } }. Ticks are never deleted, so Put back restores all.
   const habCfg = () => (S.settings || {}).habits || {};
-  const habOff = (key, p) => ((habCfg().off || {})[key] || []).includes(p);
+  // each person's own changes (Mama, 31 Dec 00:40: "everyone's should be editable by them"): doc habcfg_{person} = { off: [keys], edit: { key: {...} } }, only for that person
+  const habMine = (p) => S.gym.find(d => d.kind === "habitcfg" && d.person === p && !d.deleted) || {};
+  const habMineSet = (p, patch) => store.writeGym(Object.assign({ id: "habcfg_" + p, gym: true, kind: "habitcfg", person: p, off: [], edit: {} }, habMine(p), patch, { by: S.me, at: new Date().toISOString() }));
+  const habOffAll = (key, p) => ((habCfg().off || {})[key] || []).includes(p);
+  const habOffMine = (key, p) => (habMine(p).off || []).includes(key);
+  const habOff = (key, p) => habOffAll(key, p) || habOffMine(key, p);
+  const habAs = (x, p) => Object.assign({}, x, (habMine(p).edit || {})[x.key] || {});
   const habList = () => HABITS.map(x => Object.assign({}, x, (habCfg().edit || {})[x.key] || {}));
   const habFor = (x, p) => (!x.only || x.only.includes(p)) && !(x.not || []).includes(p);
-  const habitsFor = (p) => habList().filter(x => habFor(x, p) && !habOff(x.key, p)).concat(habDefs(p));
+  const habitsFor = (p) => habList().filter(x => habFor(x, p) && !habOff(x.key, p)).map(x => habAs(x, p)).concat(habDefs(p));
   const personalCount = (p) => HABITS.filter(x => x.only && x.only.includes(p) && !habOff(x.key, p)).length + habDefs(p).length;
   async function habSetOff(x, people, off) { const o = Object.assign({}, habCfg().off || {}); const cur = (o[x.key] || []).filter(q => !people.includes(q)); o[x.key] = off ? cur.concat(people) : cur; await store.writeSettings({ habits: Object.assign({}, habCfg(), { off: o }) }); }
   function habitsEditSheet() {
@@ -2546,37 +2552,42 @@
     const btn = (t, fn, red) => h("button", { class: "btn quiet sm", style: red ? "color:var(--red);border-color:var(--red)" : "", onclick: fn }, t);
     const row = (x) => { const box = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end" });
       const family = !x.personal && !x.only;
-      const base = () => { box.innerHTML = ""; if (!x.personal && !mgr) return; box.appendChild(btn("✎ Edit", () => habitEditSheet(x)));
+      const base = () => { box.innerHTML = ""; box.appendChild(btn("✎ Edit", () => habitEditSheet(x)));
+        if (x.key === "gym" && GYM_FEE[p]) return; // stays for the ones whose gym money depends on it
         box.appendChild(btn("✕ Remove", async () => {
           if (x.personal) { box.innerHTML = ""; box.appendChild(btn("Remove for good", async () => { await store.deleteGym(x.defId); again(); }, true)); box.appendChild(btn("Keep", base)); return; }
-          if (!family || x.key === "gym") { await habSetOff(x, [p], true); again(); return; } // gym stays for the others: it decides who pays
-          box.innerHTML = ""; box.appendChild(btn("Only for me", async () => { await habSetOff(x, [p], true); again(); })); box.appendChild(btn("For everyone", async () => { await habSetOff(x, R.order.filter(q => habFor(x, q)), true); again(); }, true)); box.appendChild(btn("Keep", base));
+          const mine = async () => { await habMineSet(p, { off: (habMine(p).off || []).filter(k => k !== x.key).concat([x.key]) }); again(); };
+          if (!mgr || !family || x.key === "gym") { await mine(); return; } // gym is never removed for everyone: it decides who pays
+          box.innerHTML = ""; box.appendChild(btn("Only for me", mine)); box.appendChild(btn("For everyone", async () => { await habSetOff(x, R.order.filter(q => habFor(x, q)), true); again(); }, true)); box.appendChild(btn("Keep", base));
         }, true)); };
       base();
       return h("div", { class: "li", style: "flex-wrap:wrap" }, h("div", { style: "flex:1 0 135px" }, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, x.goal + " a week · " + (family ? "family habit" : "only you"))), box); };
-    const gone = mgr ? habList().map(x => [x, R.order.filter(q => habFor(x, q) && habOff(x.key, q))]).filter(([, g]) => g.length) : [];
+    const gone = habList().filter(x => habFor(x, p) && habOff(x.key, p) && (mgr || !habOffAll(x.key, p)));
     const list = habitsFor(p);
-    sheet(h("h3", {}, "✎ My habits"), h("p", { class: "note" }, mgr ? "Removing hides a habit; past ticks are kept. Changing a family habit changes it for everyone." : "You can change or remove your own habits. Family habits are set by Mama."),
+    sheet(h("h3", {}, "✎ My habits"), h("p", { class: "note" }, "Remove hides a habit, past ticks are kept. " + (mgr ? "For family habits you choose: only you, or everyone." : "What you change here is only for you.") + (GYM_FEE[p] ? " Gym stays, because it decides who pays for it." : "")),
       list.length ? h("div", { class: "list" }, list.map(row)) : h("p", { class: "note" }, "No habits."),
-      gone.length ? h("div", {}, h("div", { class: "label" }, "Removed"), h("div", { class: "list" }, gone.map(([x, g]) => h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, "removed for " + (!x.only && g.length > 1 ? "everyone" : g.map(q => R.people[q].label).join(", ")))), btn("Put back", async () => { await habSetOff(x, g, false); again(); }))))) : null,
+      gone.length ? h("div", {}, h("div", { class: "label" }, "Removed"), h("div", { class: "list" }, gone.map(x => h("div", { class: "li" }, h("div", {}, h("div", { class: "n" }, x.icon + " " + x.label), h("div", { class: "s" }, habOffAll(x.key, p) ? "removed for everyone" : "removed for you")), btn("Put back", async () => { if (habOffAll(x.key, p)) await habSetOff(x, R.order, false); if (habOffMine(x.key, p)) await habMineSet(p, { off: (habMine(p).off || []).filter(k => k !== x.key) }); again(); }))))) : null,
       personalCount(p) < PERSONAL_MAX ? h("button", { class: "btn quiet", style: "margin-top:10px", onclick: () => addHabitSheet(p) }, "＋ My own habit") : null);
     S.sheetKeep = true;
   }
   function habitEditSheet(x) {
-    const st = { goal: x.goal, icon: x.icon }, orig = HABITS.find(y => y.key === x.key), fixedGoal = x.key === "gym";
+    const p = S.me, st = { goal: x.goal, icon: x.icon, who: "Only for me" }, orig = HABITS.find(y => y.key === x.key), fixedGoal = x.key === "gym";
+    const both = isMgr() && !x.personal && !x.only; // only Mama can change a family habit for everyone
+    const setMine = async (v) => { const e = Object.assign({}, habMine(p).edit || {}); if (v) e[x.key] = v; else delete e[x.key]; await habMineSet(p, { edit: e }); };
+    const changed = !!(orig && ((habMine(p).edit || {})[x.key] || (isMgr() && (habCfg().edit || {})[x.key])));
     const inp = h("input", { type: "text", maxlength: "18", enterkeyhint: "done", style: "width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-sizing:border-box" }); inp.value = x.label;
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
     const pick = (key, opts) => { const box = h("div", { class: "pick" }); const draw = () => { box.innerHTML = ""; for (const v of opts) box.appendChild(h("button", { class: st[key] === v ? "on" : "", onclick: () => { st[key] = v; draw(); } }, String(v))); }; draw(); return box; };
     const setEdit = async (v) => { const e = Object.assign({}, habCfg().edit || {}); if (v) e[x.key] = v; else delete e[x.key]; await store.writeSettings({ habits: Object.assign({}, habCfg(), { edit: e }) }); };
     const save = async () => { const label = inp.value.trim(); if (!label) { inp.focus(); return; }
       if (x.personal) { const d = S.gym.find(y => y.id === x.defId); if (d) await store.writeGym(Object.assign({}, d, { label, icon: st.icon, goal: st.goal })); }
-      else await setEdit(Object.assign({ label, icon: st.icon }, fixedGoal ? {} : { goal: st.goal }));
+      else { const v = Object.assign({ label, icon: st.icon }, fixedGoal ? {} : { goal: st.goal }); if (both && st.who === "For everyone") { await setEdit(v); if ((habMine(p).edit || {})[x.key]) await setMine(null); } else await setMine(v); }
       habitsEditSheet(); };
-    sheet(h("h3", {}, "✎ " + x.label), !x.personal && !x.only ? h("p", { class: "note" }, "Changes it for everyone.") : null,
+    sheet(h("h3", {}, "✎ " + x.label), both ? h("div", {}, h("div", { class: "label" }, "Change it"), pick("who", ["Only for me", "For everyone"])) : null,
       h("div", {}, h("div", { class: "label" }, "Name"), inp),
       fixedGoal ? h("p", { class: "note" }, "The goal stays " + GYM_GOAL + " a week: it decides who pays the gym.") : h("div", {}, h("div", { class: "label" }, "How many days a week"), pick("goal", [1, 2, 3, 4, 5, 6, 7])),
       h("div", {}, h("div", { class: "label" }, "Icon"), pick("icon", [...new Set([orig ? orig.icon : x.icon, x.icon].concat(HAB_ICONS))])),
-      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" }, h("button", { class: "btn", onclick: save }, "Save"), orig && (habCfg().edit || {})[x.key] ? h("button", { class: "btn quiet", onclick: async () => { await setEdit(null); habitsEditSheet(); } }, "Back to the original") : null, h("button", { class: "btn quiet", onclick: habitsEditSheet }, "Cancel")));
+      h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" }, h("button", { class: "btn", onclick: save }, "Save"), changed ? h("button", { class: "btn quiet", onclick: async () => { if ((habMine(p).edit || {})[x.key]) await setMine(null); else await setEdit(null); habitsEditSheet(); } }, "Undo my changes") : null, h("button", { class: "btn quiet", onclick: habitsEditSheet }, "Cancel")));
     S.sheetKeep = true;
   }
   function addHabitSheet(p) {
@@ -2651,10 +2662,10 @@
     const kids = [h("div", {})].concat(R.order.map(p => h("div", { style: "font-weight:700;font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis" }, R.people[p].label)));
     for (const x of hs) { kids.push(h("div", {}, h("div", { style: "font-weight:700;font-size:13px" }, x.icon + " " + x.label), h("div", { class: "s", style: "font-size:11px" }, "goal " + x.goal)));
       for (const p of R.order) { if ((x.not || []).includes(p) || habOff(x.key, p)) { kids.push(h("div", { style: cell + "color:var(--mute);font-weight:500" }, "–")); continue; }
-        const n = habOf(x, p, W.week).length, bk = x.key === "gym" ? gymBank(p, W.week) : 0, met = n + bk >= x.goal;
-        kids.push(h("button", { style: cell + (met ? "border:1.5px solid var(--green);background:var(--green);color:#fff" : "border:1.5px solid var(--line);background:var(--card);color:var(--ink)"), title: R.people[p].label + " · " + x.label, onclick: () => (W.week === monday() ? habitSheet(x, p) : null) }, String(n) + (bk ? "+1" : ""))); } }
+        const xp = habAs(x, p), n = habOf(x, p, W.week).length, bk = x.key === "gym" ? gymBank(p, W.week) : 0, met = n + bk >= xp.goal;
+        kids.push(h("button", { style: cell + (met ? "border:1.5px solid var(--green);background:var(--green);color:#fff" : "border:1.5px solid var(--line);background:var(--card);color:var(--ink)"), title: R.people[p].label + " · " + x.label, onclick: () => (W.week === monday() ? habitSheet(xp, p) : null) }, String(n) + (bk ? "+1" : "") + (xp.goal !== x.goal ? "/" + xp.goal : ""))); } }
     return h("div", {}, h("div", { style: "display:grid;grid-template-columns:minmax(84px,1.5fr) repeat(" + R.order.length + ",minmax(0,1fr));gap:6px;align-items:center" }, kids),
-      h("p", { class: "note" }, "Green = goal met. Tap a number for that person's days. Podcast days count inside Read, " + POD_MAX + " a week at most. Personal habits are not shown here."));
+      h("p", { class: "note" }, "Green = goal met. – = not on that person's list. 3/5 = they set their own goal of 5. Tap a number for that person's days. Podcast days count inside Read, " + POD_MAX + " a week at most. Personal habits are not shown here."));
   }
   const todoErrBanner = () => S.todoErr ? h("div", { class: "banner" }, "To-dos could not be saved: the family database needs one more permission. Tell Claude.") : null;
 
